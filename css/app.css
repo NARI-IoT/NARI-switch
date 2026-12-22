@@ -3125,6 +3125,11 @@ body.theme-light .ota-badge {
 body.landing-active {
   padding-bottom: 48px;
 }
+body.landing-active #btnRefresh,
+body.landing-active #btnDiag,
+body.landing-active #btnAdd {
+  display: none !important;
+}
 
 .landing-showcase {
   width: 100%;
