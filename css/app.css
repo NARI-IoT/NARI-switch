@@ -2654,6 +2654,13 @@ body.theme-light header {
 }
 body.theme-light .brand .logo {
   box-shadow: 6px 6px 14px #cbd5e1, -6px -6px 14px #ffffff;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  overflow: hidden;
+}
+body.theme-light .brand-logo-img {
+  transform: scale(1.46);
+  transform-origin: center;
 }
 body.theme-light .brand-title {
   color: #0f172a;
