@@ -194,9 +194,9 @@
   }
 
   const loadedRaw = loadLocal("nari_devices", null);
-  const initialDeviceList = (Array.isArray(loadedRaw) && loadedRaw.length > 0)
+  const initialDeviceList = Array.isArray(loadedRaw)
     ? loadedRaw.map(migrateDevice)
-    : [migrateDevice(defaultPrimaryDevice())];
+    : [];
 
   const store = {
     devices: initialDeviceList,
