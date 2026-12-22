@@ -1,23 +1,23 @@
 /* NARI Smart Home - service worker.
  * Network-first for navigation & app shell so updates appear immediately.
  * Fallback to cache when offline (works offline / on LAN with no internet). */
-const CACHE_VERSION = "nari-shell-v2.6.1";
+const CACHE_VERSION = "nari-shell-v2.6.2";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=2.6.1",
-  "./js/legal-content.js?v=2.6.1",
-  "./js/legal.js?v=2.6.1",
-  "./js/config.js?v=2.6.1",
-  "./js/store.js?v=2.6.1",
-  "./js/transport.js?v=2.6.1",
-  "./js/audio.js?v=2.6.1",
-  "./js/sensors.js?v=2.6.1",
-  "./js/scenes.js?v=2.6.1",
-  "./js/app.js?v=2.6.1",
-  "./js/sharing.js?v=2.6.1",
+  "./css/app.css?v=2.6.2",
+  "./js/legal-content.js?v=2.6.2",
+  "./js/legal.js?v=2.6.2",
+  "./js/config.js?v=2.6.2",
+  "./js/store.js?v=2.6.2",
+  "./js/transport.js?v=2.6.2",
+  "./js/audio.js?v=2.6.2",
+  "./js/sensors.js?v=2.6.2",
+  "./js/scenes.js?v=2.6.2",
+  "./js/app.js?v=2.6.2",
+  "./js/sharing.js?v=2.6.2",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

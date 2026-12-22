@@ -3079,3 +3079,29 @@ body.guest-mode .bnav-item[data-tab="settings"],
 body.guest-mode .bnav-item[data-tab="energy"] {
   display: none !important;
 }
+
+/* Light-Theme Welcome Guide & OTA Card Contrast Fixes */
+body.theme-light .wstep b { color: #0f172a; }
+body.theme-light .wstep p b { display: inline; color: #0f172a; }
+body.theme-light .wstep p { color: #475569; }
+body.theme-light .wstep code {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.35);
+}
+body.theme-light .wpill {
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+body.theme-light .ota-box {
+  background: #e6ebf1;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+body.theme-light .ota-ver-tag {
+  background: #dbe3ec;
+  color: #334155;
+}
+body.theme-light .ota-badge {
+  color: #92400e;
+}
