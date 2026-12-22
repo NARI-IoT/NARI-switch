@@ -3927,3 +3927,58 @@ body:not(.theme-light) .land-prev-tile {
 }
 .tour-dot.active { width: 22px; background: #6366f1; }
 .tour-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 4px; }
+
+/* Responsive Hover & Tactile Feedback on Introduction Page */
+.bento-card,
+.setup-step-pill,
+.land-matrix-pills span,
+.land-preview-device,
+.land-cta-btn,
+.land-demo-btn,
+.mini-kpi,
+.flow-pill {
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+@media (hover: hover) {
+  .bento-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(99, 102, 241, 0.38);
+    box-shadow: 12px 14px 28px #c5d0de, -10px -10px 24px #ffffff;
+  }
+  body:not(.theme-light) .bento-card:hover {
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.16);
+  }
+  .bento-card:hover .mini-kpi {
+    transform: translateY(-2px);
+  }
+  .setup-step-pill:hover {
+    transform: translateY(-4px);
+    border-color: rgba(99, 102, 241, 0.35);
+    box-shadow: 10px 12px 24px #c5d0de, -8px -8px 20px #ffffff;
+  }
+  .setup-step-pill:hover i {
+    transform: scale(1.12);
+    transition: transform 0.25s var(--ease);
+  }
+  .land-matrix-pills span:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.4);
+    color: #4f46e5;
+  }
+  .land-prev-tile:hover {
+    transform: translateY(-3px);
+  }
+  .land-cta-btn:hover,
+  .land-demo-btn:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.bento-card:active,
+.setup-step-pill:active,
+.land-prev-tile:active,
+.land-cta-btn:active,
+.land-demo-btn:active {
+  transform: scale(0.98);
+}
