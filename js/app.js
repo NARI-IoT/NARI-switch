@@ -3855,7 +3855,7 @@
       }
     });
 
-    // Enable scroll-reveal CSS only after JS is active so nothing stays hidden if JS fails
+    // Enable scroll-reveal CSS only after JS is active so nothing stays hidden
     showcase.classList.add("reveal-ready");
     const revealEls = showcase.querySelectorAll("[data-reveal]");
     if ("IntersectionObserver" in window) {
@@ -3866,11 +3866,19 @@
             io.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+      }, { threshold: 0.01, rootMargin: "0px 0px 40px 0px" });
       revealEls.forEach(el => io.observe(el));
     } else {
       revealEls.forEach(el => el.classList.add("is-revealed"));
     }
+
+    // Touch-active feedback for real-world icon animations on mobile screens
+    showcase.querySelectorAll(".bento-card, .setup-step-pill").forEach(card => {
+      card.addEventListener("touchstart", () => {
+        showcase.querySelectorAll(".card-live-hover").forEach(c => { if (c !== card) c.classList.remove("card-live-hover"); });
+        card.classList.add("card-live-hover");
+      }, { passive: true });
+    });
 
     // 2. Single-card liquid conic Indian Tricolour border + unclipped fog glow (mouse + touch)
     const glowTargets = Array.from(showcase.querySelectorAll(

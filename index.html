@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="css/app.css?v=2.8.4">
+  <link rel="stylesheet" href="css/app.css?v=2.8.5">
 
   <!-- MQTT client for WebSockets -->
   <script src="vendor/js/mqtt.min.js"></script>
@@ -293,9 +293,9 @@
       <!-- 8. BLE Room Walk-In, NFC Tap & Charger Guard -->
       <article class="bento-card">
         <div class="bento-stage">
-          <div class="mini-ui-row"><span><i class="fa-solid fa-bluetooth-b" style="color:#0ea5e9;"></i> BLE + ESP-NOW</span><b>Walk-In Auto ON</b></div>
+          <div class="mini-ui-row"><span><i class="fa-brands fa-bluetooth-b" style="color:#0ea5e9;"></i> BLE + ESP-NOW</span><b>Walk-In Auto ON</b></div>
           <div class="mini-ui-row"><span><i class="fa-solid fa-battery-full" style="color:#10b981;"></i> Charger Guard</span><b>100% Auto-OFF</b></div>
-          <div class="mini-ui-row"><span><i class="fa-solid fa-nfc-symbol" style="color:#8b5cf6;"></i> NFC / Tilt / Compass</span><b>Point &amp; Tap</b></div>
+          <div class="mini-ui-row"><span><i class="fa-solid fa-compass" style="color:#8b5cf6;"></i> NFC / Tilt / Compass</span><b>Point &amp; Tap</b></div>
         </div>
         <div class="bento-caption">
           <h3>Proximity, NFC &amp; Battery Cut-Off</h3>
@@ -469,13 +469,13 @@
 
   <!-- App Architecture Scripts -->
   <!-- Terms & Conditions gate: loads the app scripts (config ... sharing) ONLY after the user accepts. -->
-  <script src="js/legal-content.js?v=2.8.4"></script>
-  <script src="js/legal.js?v=2.8.4"></script>
+  <script src="js/legal-content.js?v=2.8.5"></script>
+  <script src="js/legal.js?v=2.8.5"></script>
   <script>
     // Offline support with instant auto-update
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js?v=2.8.4").then((reg) => {
+        navigator.serviceWorker.register("sw.js?v=2.8.5").then((reg) => {
           reg.update();
           reg.addEventListener("updatefound", () => {
             const newWorker = reg.installing;
