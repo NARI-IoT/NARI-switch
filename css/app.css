@@ -3853,3 +3853,72 @@ body:not(.theme-light) .land-prev-tile {
   color: var(--text);
 }
 .land-matrix-pills span i { color: #10b981; font-size: 0.72rem; }
+
+/* First-Time Dashboard Guided Tutorial */
+.tour-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  padding: 4px 2px 6px;
+}
+.tour-visual {
+  background: var(--surface-sub);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.tour-icon-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--card-bg);
+  color: var(--tour-color, #6366f1);
+  display: grid;
+  place-items: center;
+  font-size: 1.85rem;
+  box-shadow: var(--neu-shadow-sm, 0 6px 16px rgba(0, 0, 0, 0.2));
+}
+.tour-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--tour-color, #6366f1);
+}
+.tour-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.tour-desc { font-size: 0.88rem; line-height: 1.55; color: var(--text-muted); }
+.tour-desc b { color: var(--text); }
+.tour-desc code {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+.tour-tip {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.tour-tip i { color: #f59e0b; margin-right: 4px; }
+.tour-dots { display: flex; justify-content: center; gap: 7px; margin: 2px 0; }
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  cursor: pointer;
+  transition: width 0.25s, background 0.25s;
+}
+.tour-dot.active { width: 22px; background: #6366f1; }
+.tour-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 4px; }

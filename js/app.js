@@ -2859,7 +2859,8 @@
           </div>
         </div>
       </details>
-      <button class="btn primary" onclick="NARI.app.saveAppSettings()">Save Configuration</button>
+      <button class="btn primary" onclick="NARI.app.saveAppSettings()" style="margin-bottom:8px;">Save Configuration</button>
+      <button class="btn secondary" onclick="NARI.app.openDashboardTour(0)"><i class="fa-solid fa-graduation-cap"></i> Replay Dashboard Tutorial</button>
     `);
   };
 
@@ -3127,6 +3128,90 @@
   };
 
   // --- Firebase Web Auth Integration (Zero-Cost Shield) ---
+  const DASH_TOUR_KEY = "nari_dash_tour_done";
+  const DASH_TOUR_STEPS = [
+    {
+      icon: "fa-house-signal",
+      color: "#6366f1",
+      badge: "Step 1 of 5 • Welcome",
+      title: "Your Smart Relay Dashboard",
+      desc: "Control all your switches from one place. Use the top-right <b>+</b> button to add switches, the <b>Heart</b> icon for Wi-Fi/Cloud health, and the <b>Bottom Dock</b> to jump between Home, Scenes, Energy, Family, and Settings.",
+      tip: "Tip: Works over fast local Wi-Fi at home and encrypted Cloud anywhere else."
+    },
+    {
+      icon: "fa-wifi",
+      color: "#0ea5e9",
+      badge: "Step 2 of 5 • Pair Switch",
+      title: "Add & Pair a NARI Switch",
+      desc: "Tap <b>+ Add Switch</b>, power on your switch, join its <code>NARI-XXXX</code> Wi-Fi hotspot, select your home Wi-Fi, then tap <b>Scan Network</b>.",
+      tip: "Your existing wall touch/rocker switches continue working with 0ms delay."
+    },
+    {
+      icon: "fa-sliders",
+      color: "#f59e0b",
+      badge: "Step 3 of 5 • Dual Control",
+      title: "Relay Tiles, Timers & Settings",
+      desc: "Tap <b>Ceiling Light</b> or <b>Ceiling Fan</b> to toggle immediately. Tap <b>⚙</b> to customize Switch 1 & Switch 2 separately (wattage, boot memory, hardware auto-off timer, Child Lock), or <b>🎮</b> for the AC/TV IR Remote.",
+      tip: "Hardware timers run inside the switch—safe for geysers & water motors."
+    },
+    {
+      icon: "fa-wand-magic-sparkles",
+      color: "#ec4899",
+      badge: "Step 4 of 5 • AI & Scenes",
+      title: "Smart Scenes & Hands-Free AI",
+      desc: "Run 1-tap routines like <b>Good Night</b> or <b>Motor OFF 1</b> from the Smart Scenes bar, or tap <b>⚡ Automations</b> on any card for Clap, Whistle, EN/తెలుగు Voice, Flip, Shake, Geo-Fence & Solar Schedules.",
+      tip: "Cross-switch scenes can auto-turn OFF a motor when a tank switch turns ON."
+    },
+    {
+      icon: "fa-users-gear",
+      color: "#10b981",
+      badge: "Step 5 of 5 • Energy & Family",
+      title: "Track ₹ Bills & Share Guest Passes",
+      desc: "Check live Watts and projected monthly ₹ bills in the <b>Energy</b> tab. Open the <b>☰ Menu</b> or <b>Family</b> tab to add up to 2 Home Admins or send a temporary WhatsApp/QR Guest Pass.",
+      tip: "You're all set! You can replay this tutorial anytime from Settings."
+    }
+  ];
+
+  NARI.app.finishDashboardTour = () => {
+    try { localStorage.setItem(DASH_TOUR_KEY, "1"); } catch (e) {}
+    closeSheet();
+  };
+
+  NARI.app.openDashboardTour = (step = 0) => {
+    const idx = Math.max(0, Math.min(DASH_TOUR_STEPS.length - 1, step));
+    const s = DASH_TOUR_STEPS[idx];
+    const isFirst = idx === 0;
+    const isLast = idx === DASH_TOUR_STEPS.length - 1;
+    const dots = DASH_TOUR_STEPS.map((_, i) =>
+      `<span class="tour-dot ${i === idx ? 'active' : ''}" onclick="NARI.app.openDashboardTour(${i})"></span>`
+    ).join("");
+
+    openSheet(`
+      <div class="sheet-header">
+        <div>Quick Start Tutorial<span class="sub">First-Time Setup Guide</span></div>
+        <button class="btn-close" onclick="NARI.app.finishDashboardTour()" title="Skip Tutorial">✕</button>
+      </div>
+      <div class="tour-card">
+        <div class="tour-visual" style="--tour-color:${s.color};">
+          <div class="tour-icon-ring"><i class="fa-solid ${s.icon}"></i></div>
+          <span class="tour-badge">${s.badge}</span>
+        </div>
+        <h3 class="tour-title">${s.title}</h3>
+        <p class="tour-desc">${s.desc}</p>
+        <div class="tour-tip"><i class="fa-solid fa-lightbulb"></i> ${s.tip}</div>
+        <div class="tour-dots">${dots}</div>
+        <div class="tour-actions">
+          ${isFirst
+            ? `<button class="btn secondary" onclick="NARI.app.finishDashboardTour()">Skip</button>`
+            : `<button class="btn secondary" onclick="NARI.app.openDashboardTour(${idx - 1})"><i class="fa-solid fa-arrow-left"></i> Back</button>`}
+          ${isLast
+            ? `<button class="btn primary" onclick="NARI.app.finishDashboardTour()"><i class="fa-solid fa-check"></i> Start Controlling</button>`
+            : `<button class="btn primary" onclick="NARI.app.openDashboardTour(${idx + 1})">Next <i class="fa-solid fa-arrow-right"></i></button>`}
+        </div>
+      </div>
+    `);
+  };
+
   let isDemoPreview = false;
 
   function updateAuthView() {
@@ -3161,6 +3246,19 @@
         // Existing customers load instantly from phone storage with 0 Firebase read charges.
         if (store.devices.length === 0 || (typeof store.isDefaultShowcaseOnly === "function" && store.isDefaultShowcaseOnly())) {
           store.loadCloud();
+        }
+        // First-time login dashboard tutorial (shown once per browser)
+        const isGuest = !!(NARI.sharing && NARI.sharing.isGuestMode);
+        if (!isGuest) {
+          try {
+            if (localStorage.getItem(DASH_TOUR_KEY) !== "1") {
+              setTimeout(() => {
+                if (store.currentUser && !dom.overlay.classList.contains("show")) {
+                  NARI.app.openDashboardTour(0);
+                }
+              }, 650);
+            }
+          } catch (e) {}
         }
       } else {
         dom.authContainer.innerHTML = `
