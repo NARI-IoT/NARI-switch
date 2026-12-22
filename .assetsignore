@@ -1,0 +1,10 @@
+.git
+.github
+android
+deploy
+firmware
+tests
+tools
+firestore.rules
+README.md
+js/config.local.example.js
