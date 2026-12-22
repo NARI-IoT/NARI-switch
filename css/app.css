@@ -3780,3 +3780,69 @@ body:not(.theme-light) .land-prev-tile {
   border-radius: 5px;
   font-family: 'JetBrains Mono', monospace;
 }
+
+/* Mini OTA Bar & Complete Feature Matrix */
+.mini-ota-bar {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.mini-ota-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+.mini-ota-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+.mini-ota-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #0ea5e9);
+  animation: otaPulse 2.2s infinite ease-in-out;
+}
+@keyframes otaPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.land-matrix-wrap {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.land-matrix-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.land-matrix-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.land-matrix-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-sub);
+  border: 1px solid var(--card-border);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.land-matrix-pills span i { color: #10b981; font-size: 0.72rem; }
