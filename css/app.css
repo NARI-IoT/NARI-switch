@@ -4142,130 +4142,78 @@ body:not(.theme-light) .land-prev-tile {
   letter-spacing: normal;
 }
 
-/* 3. Single-Edge Indian Flag Tricolour (Saffron • White • Green) Border + Soft Fog Glow */
-@property --tri-shift {
-  syntax: "<length>";
+/* 3. Liquid Indian Flag Tricolour Conic Arc + Unclipped Fog Aura (Follows All Curves) */
+@property --tri-flow {
+  syntax: "<angle>";
   inherits: false;
-  initial-value: 0px;
+  initial-value: 0deg;
 }
-@keyframes indianFlagEdgeWave {
-  0% { --tri-shift: -14px; }
-  50% { --tri-shift: 14px; }
-  100% { --tri-shift: -14px; }
+@keyframes indianFlagLiquidFlow {
+  0% { --tri-flow: -8deg; }
+  50% { --tri-flow: 8deg; }
+  100% { --tri-flow: -8deg; }
 }
 
 .ai-glow-card {
   position: relative;
-  isolation: isolate;
 }
-.ai-glow-card::before,
-.ai-glow-card::after {
+
+/* Crisp thin 1.8px Indian Flag border line hugging the exact rounded card curve */
+.ai-glow-card::before {
   content: "";
   position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.8px;
+  background: conic-gradient(
+    from calc(var(--glow-angle, 0deg) - 48deg + var(--tri-flow)),
+    transparent 0deg,
+    #FF9933 20deg,
+    #FFFFFF 48deg,
+    #138808 76deg,
+    transparent 96deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: var(--glow-opacity, 0);
+  transition: opacity 0.35s ease;
+  animation: indianFlagLiquidFlow 4.8s ease-in-out infinite;
   pointer-events: none;
-  border-radius: 999px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  animation: indianFlagEdgeWave 2.6s ease-in-out infinite;
+  z-index: 6;
 }
 
-/* Active single-side visibility */
-.ai-glow-card[data-glow-side]::before {
-  opacity: var(--glow-opacity, 0);
+/* Unclipped outer fog wrapper: blur is applied AFTER the child mask, so fog scatters smoothly */
+.ai-fog-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--glow-opacity, 0) * 0.85);
+  transition: opacity 0.35s ease;
+  filter: blur(11px);
   z-index: 5;
 }
-.ai-glow-card[data-glow-side]::after {
-  opacity: calc(var(--glow-opacity, 0) * 0.78);
-  filter: blur(11px);
-  z-index: 3;
-}
-
-/* TOP edge only */
-.ai-glow-card[data-glow-side="top"]::before {
-  top: -1px; left: 14px; right: 14px; height: 1.8px;
-  background: linear-gradient(90deg,
-    transparent calc(var(--px, 50%) - 105px + var(--tri-shift)),
-    #FF9933 calc(var(--px, 50%) - 52px + var(--tri-shift)),
-    #FFFFFF calc(var(--px, 50%) + var(--tri-shift)),
-    #138808 calc(var(--px, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--px, 50%) + 105px + var(--tri-shift))
+.ai-fog-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  padding: 6px;
+  background: conic-gradient(
+    from calc(var(--glow-angle, 0deg) - 52deg + var(--tri-flow)),
+    transparent 0deg,
+    rgba(255, 153, 51, 0.95) 22deg,
+    rgba(255, 255, 255, 0.95) 52deg,
+    rgba(19, 136, 8, 0.95) 82deg,
+    transparent 104deg
   );
-}
-.ai-glow-card[data-glow-side="top"]::after {
-  top: -5px; left: 14px; right: 14px; height: 9px;
-  background: linear-gradient(90deg,
-    transparent calc(var(--px, 50%) - 115px + var(--tri-shift)),
-    rgba(255, 153, 51, 0.95) calc(var(--px, 50%) - 52px + var(--tri-shift)),
-    rgba(255, 255, 255, 0.95) calc(var(--px, 50%) + var(--tri-shift)),
-    rgba(19, 136, 8, 0.95) calc(var(--px, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--px, 50%) + 115px + var(--tri-shift))
-  );
-}
-
-/* BOTTOM edge only */
-.ai-glow-card[data-glow-side="bottom"]::before {
-  bottom: -1px; left: 14px; right: 14px; height: 1.8px;
-  background: linear-gradient(90deg,
-    transparent calc(var(--px, 50%) - 105px + var(--tri-shift)),
-    #FF9933 calc(var(--px, 50%) - 52px + var(--tri-shift)),
-    #FFFFFF calc(var(--px, 50%) + var(--tri-shift)),
-    #138808 calc(var(--px, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--px, 50%) + 105px + var(--tri-shift))
-  );
-}
-.ai-glow-card[data-glow-side="bottom"]::after {
-  bottom: -5px; left: 14px; right: 14px; height: 9px;
-  background: linear-gradient(90deg,
-    transparent calc(var(--px, 50%) - 115px + var(--tri-shift)),
-    rgba(255, 153, 51, 0.95) calc(var(--px, 50%) - 52px + var(--tri-shift)),
-    rgba(255, 255, 255, 0.95) calc(var(--px, 50%) + var(--tri-shift)),
-    rgba(19, 136, 8, 0.95) calc(var(--px, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--px, 50%) + 115px + var(--tri-shift))
-  );
-}
-
-/* LEFT edge only */
-.ai-glow-card[data-glow-side="left"]::before {
-  left: -1px; top: 14px; bottom: 14px; width: 1.8px;
-  background: linear-gradient(180deg,
-    transparent calc(var(--py, 50%) - 105px + var(--tri-shift)),
-    #FF9933 calc(var(--py, 50%) - 52px + var(--tri-shift)),
-    #FFFFFF calc(var(--py, 50%) + var(--tri-shift)),
-    #138808 calc(var(--py, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--py, 50%) + 105px + var(--tri-shift))
-  );
-}
-.ai-glow-card[data-glow-side="left"]::after {
-  left: -5px; top: 14px; bottom: 14px; width: 9px;
-  background: linear-gradient(180deg,
-    transparent calc(var(--py, 50%) - 115px + var(--tri-shift)),
-    rgba(255, 153, 51, 0.95) calc(var(--py, 50%) - 52px + var(--tri-shift)),
-    rgba(255, 255, 255, 0.95) calc(var(--py, 50%) + var(--tri-shift)),
-    rgba(19, 136, 8, 0.95) calc(var(--py, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--py, 50%) + 115px + var(--tri-shift))
-  );
-}
-
-/* RIGHT edge only */
-.ai-glow-card[data-glow-side="right"]::before {
-  right: -1px; top: 14px; bottom: 14px; width: 1.8px;
-  background: linear-gradient(180deg,
-    transparent calc(var(--py, 50%) - 105px + var(--tri-shift)),
-    #FF9933 calc(var(--py, 50%) - 52px + var(--tri-shift)),
-    #FFFFFF calc(var(--py, 50%) + var(--tri-shift)),
-    #138808 calc(var(--py, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--py, 50%) + 105px + var(--tri-shift))
-  );
-}
-.ai-glow-card[data-glow-side="right"]::after {
-  right: -5px; top: 14px; bottom: 14px; width: 9px;
-  background: linear-gradient(180deg,
-    transparent calc(var(--py, 50%) - 115px + var(--tri-shift)),
-    rgba(255, 153, 51, 0.95) calc(var(--py, 50%) - 52px + var(--tri-shift)),
-    rgba(255, 255, 255, 0.95) calc(var(--py, 50%) + var(--tri-shift)),
-    rgba(19, 136, 8, 0.95) calc(var(--py, 50%) + 52px + var(--tri-shift)),
-    transparent calc(var(--py, 50%) + 115px + var(--tri-shift))
-  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: indianFlagLiquidFlow 4.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

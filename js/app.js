@@ -3872,77 +3872,101 @@
       revealEls.forEach(el => el.classList.add("is-revealed"));
     }
 
-    // 2. Single-card border-proximity Indian Tricolour glow (mouse + touch finger)
+    // 2. Single-card liquid conic Indian Tricolour border + unclipped fog glow (mouse + touch)
     const glowTargets = Array.from(showcase.querySelectorAll(
       ".land-hero, .land-preview-device, .bento-card, .land-matrix-wrap, .setup-step-pill, .land-bottom-cta, .land-demo-btn"
     ));
-    glowTargets.forEach(el => el.classList.add("ai-glow-card"));
+    glowTargets.forEach(el => {
+      el.classList.add("ai-glow-card");
+      if (!el.querySelector(":scope > .ai-fog-ring")) {
+        const fog = document.createElement("span");
+        fog.className = "ai-fog-ring";
+        fog.setAttribute("aria-hidden", "true");
+        el.appendChild(fog);
+      }
+    });
 
     let rafId = null;
     let lastX = -9999;
     let lastY = -9999;
     let activeGlowEl = null;
-    const BORDER_ZONE_PX = 85;
+    let curAngle = 0;
+    let targetAngle = 0;
+    let curOpacity = 0;
+    let targetOpacity = 0;
+    const BORDER_ZONE_PX = 75;
 
     function clearAllGlows() {
-      if (activeGlowEl) {
-        activeGlowEl.style.setProperty("--glow-opacity", "0");
-        activeGlowEl.removeAttribute("data-glow-side");
-        activeGlowEl = null;
-      }
+      targetOpacity = 0;
+      if (!rafId && activeGlowEl) rafId = requestAnimationFrame(animateLiquidGlow);
     }
 
-    function updateGlows() {
-      rafId = null;
+    function pickTargetCard() {
       if (showcase.classList.contains("hidden")) {
-        clearAllGlows();
+        targetOpacity = 0;
         return;
       }
       let bestEl = null;
       let bestDist = BORDER_ZONE_PX;
       let bestRect = null;
-      let bestSide = null;
 
       for (let i = 0; i < glowTargets.length; i++) {
         const el = glowTargets[i];
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
 
-        // Distance from cursor/finger to each of the 4 line segments individually
-        const clampedX = Math.max(r.left, Math.min(lastX, r.right));
-        const clampedY = Math.max(r.top, Math.min(lastY, r.bottom));
-        const sides = [
-          { name: "top",    d: Math.hypot(lastX - clampedX, lastY - r.top) },
-          { name: "bottom", d: Math.hypot(lastX - clampedX, lastY - r.bottom) },
-          { name: "left",   d: Math.hypot(lastX - r.left,   lastY - clampedY) },
-          { name: "right",  d: Math.hypot(lastX - r.right,  lastY - clampedY) }
-        ];
-        sides.sort((a, b) => a.d - b.d);
-        const nearest = sides[0];
+        const outX = Math.max(r.left - lastX, 0, lastX - r.right);
+        const outY = Math.max(r.top - lastY, 0, lastY - r.bottom);
+        const borderDist = (outX > 0 || outY > 0)
+          ? Math.hypot(outX, outY)
+          : Math.min(lastX - r.left, r.right - lastX, lastY - r.top, r.bottom - lastY);
 
-        // Only the SINGLE card & SINGLE border line closest to cursor/finger responds
-        if (nearest.d < bestDist || (Math.abs(nearest.d - bestDist) < 1 && bestEl && bestEl.contains(el))) {
-          bestDist = nearest.d;
+        if (borderDist < bestDist || (Math.abs(borderDist - bestDist) < 1 && bestEl && bestEl.contains(el))) {
+          bestDist = borderDist;
           bestEl = el;
           bestRect = r;
-          bestSide = nearest.name;
         }
       }
 
-      if (activeGlowEl && activeGlowEl !== bestEl) {
-        activeGlowEl.style.setProperty("--glow-opacity", "0");
-        activeGlowEl.removeAttribute("data-glow-side");
+      if (bestEl !== activeGlowEl) {
+        if (activeGlowEl) activeGlowEl.style.setProperty("--glow-opacity", "0");
+        activeGlowEl = bestEl;
+        if (bestEl && bestRect) {
+          // Initialize angle immediately on card switch so it doesn't spin from old card
+          const cx = bestRect.left + bestRect.width / 2;
+          const cy = bestRect.top + bestRect.height / 2;
+          curAngle = (Math.atan2(lastY - cy, lastX - cx) * 180 / Math.PI) + 90;
+          curOpacity = 0;
+        }
       }
-      activeGlowEl = bestEl;
 
-      if (bestEl && bestRect && bestSide) {
-        bestEl.setAttribute("data-glow-side", bestSide);
-        const px = Math.max(0, Math.min(bestRect.width - 28, lastX - bestRect.left - 14));
-        const py = Math.max(0, Math.min(bestRect.height - 28, lastY - bestRect.top - 14));
-        bestEl.style.setProperty("--px", `${px.toFixed(1)}px`);
-        bestEl.style.setProperty("--py", `${py.toFixed(1)}px`);
-        const alpha = Math.max(0, Math.min(1, 1 - bestDist / BORDER_ZONE_PX));
-        bestEl.style.setProperty("--glow-opacity", alpha.toFixed(3));
+      if (bestEl && bestRect) {
+        const cx = bestRect.left + bestRect.width / 2;
+        const cy = bestRect.top + bestRect.height / 2;
+        targetAngle = (Math.atan2(lastY - cy, lastX - cx) * 180 / Math.PI) + 90;
+        targetOpacity = Math.max(0, Math.min(1, 1 - bestDist / BORDER_ZONE_PX));
+      } else {
+        targetOpacity = 0;
+      }
+    }
+
+    function animateLiquidGlow() {
+      rafId = null;
+      if (!activeGlowEl) return;
+
+      // Shortest angular distance for silky, slow liquid tracking around curves
+      let diff = ((targetAngle - curAngle + 540) % 360) - 180;
+      curAngle += diff * 0.085;
+      curOpacity += (targetOpacity - curOpacity) * 0.14;
+
+      activeGlowEl.style.setProperty("--glow-angle", `${curAngle.toFixed(2)}deg`);
+      activeGlowEl.style.setProperty("--glow-opacity", curOpacity.toFixed(3));
+
+      if (Math.abs(diff) > 0.25 || Math.abs(targetOpacity - curOpacity) > 0.01) {
+        rafId = requestAnimationFrame(animateLiquidGlow);
+      } else if (targetOpacity === 0) {
+        activeGlowEl.style.setProperty("--glow-opacity", "0");
+        activeGlowEl = null;
       }
     }
 
@@ -3950,7 +3974,8 @@
       if (showcase.classList.contains("hidden")) return;
       lastX = clientX;
       lastY = clientY;
-      if (!rafId) rafId = requestAnimationFrame(updateGlows);
+      pickTargetCard();
+      if (!rafId && activeGlowEl) rafId = requestAnimationFrame(animateLiquidGlow);
     }
 
     document.addEventListener("pointermove", (e) => {
