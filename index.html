@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="css/app.css?v=2.7.7">
+  <link rel="stylesheet" href="css/app.css?v=2.8.0">
 
   <!-- MQTT client for WebSockets -->
   <script src="vendor/js/mqtt.min.js"></script>
@@ -120,8 +120,11 @@
           <img src="icons/make-in-india-badge.svg" alt="Make in India" class="land-mii-img">
           <span>Made in India &bull; &#8377;0/Month Cloud</span>
         </div>
-        <h1 class="land-title">Smart Control.<br><span>Zero Subscriptions.</span></h1>
-        <p class="land-lead">
+        <h1 class="land-title">
+          <span class="hero-line-1">Smart Control.</span>
+          <span class="hero-line-2">Zero Subscriptions.</span>
+        </h1>
+        <p class="land-lead hero-lead-enter">
           Fits behind your existing wall switches. Instant local Wi-Fi, encrypted cloud sync, live &#8377; energy tracking, and hands-free AI triggers.
         </p>
         <div class="land-cta-row">
@@ -173,8 +176,8 @@
 
     <!-- Visual Feature Bento Showcase (Dashboard UI Mockups & Animated Demos) -->
     <div class="land-section-head">
-      <h2>Every Feature, Visually Engineered</h2>
-      <p>Tap into full-home automation without touching your wall wiring.</p>
+      <h2 data-reveal="clip-wipe">Every Feature, Visually Engineered</h2>
+      <p data-reveal="fade-rise">Tap into full-home automation without touching your wall wiring.</p>
     </div>
 
     <div class="bento-showcase-grid">
@@ -319,7 +322,7 @@
 
     <!-- Complete Feature Matrix Pill Wall -->
     <div class="land-matrix-wrap">
-      <div class="land-matrix-title">Everything Included — Zero Extra Cost</div>
+      <div class="land-matrix-title" data-reveal="zoom-blur">Everything Included — Zero Extra Cost</div>
       <div class="land-matrix-pills">
         <span><i class="fa-solid fa-check"></i> Dual Independent Relays</span>
         <span><i class="fa-solid fa-check"></i> Physical Touch &amp; Rocker Support</span>
@@ -344,7 +347,7 @@
 
     <!-- 3-Step Visual Setup Strip -->
     <div class="land-section-head">
-      <h2>Up &amp; Running in 60 Seconds</h2>
+      <h2 data-reveal="slide-left">Up &amp; Running in 60 Seconds</h2>
     </div>
     <div class="setup-strip-3">
       <div class="setup-step-pill">
@@ -369,8 +372,8 @@
 
     <!-- Bottom CTA -->
     <div class="land-bottom-cta">
-      <h2>Open Your Smart Relay Dashboard</h2>
-      <p>Sign in with Google to pair switches, run scenes, and track energy.</p>
+      <h2 data-reveal="flip-up">Open Your Smart Relay Dashboard</h2>
+      <p data-reveal="letter-expand">Sign in with Google to pair switches, run scenes, and track energy.</p>
       <button class="btn primary land-cta-btn" onclick="NARI.app.signIn()">
         <i class="fa-brands fa-google"></i> Login / Sign Up Now
       </button>
@@ -466,13 +469,13 @@
 
   <!-- App Architecture Scripts -->
   <!-- Terms & Conditions gate: loads the app scripts (config ... sharing) ONLY after the user accepts. -->
-  <script src="js/legal-content.js?v=2.7.7"></script>
-  <script src="js/legal.js?v=2.7.7"></script>
+  <script src="js/legal-content.js?v=2.8.0"></script>
+  <script src="js/legal.js?v=2.8.0"></script>
   <script>
     // Offline support with instant auto-update
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js?v=2.7.7").then((reg) => {
+        navigator.serviceWorker.register("sw.js?v=2.8.0").then((reg) => {
           reg.update();
           reg.addEventListener("updatefound", () => {
             const newWorker = reg.installing;

@@ -3594,7 +3594,7 @@ body:not(.theme-light) .land-prev-tile {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 26px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -3602,6 +3602,7 @@ body:not(.theme-light) .land-prev-tile {
 .bento-stage {
   min-height: 158px;
   background: var(--surface-sub);
+  border-radius: 25px 25px 0 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -4051,4 +4052,160 @@ body:not(.theme-light) .land-prev-tile {
   background: linear-gradient(135deg, #6366f1, #4f46e5);
   color: #ffffff;
   border-color: transparent;
+}
+
+/* =====================================================================
+   NARI 2.8 — Hero Entrance, Scroll-Reveal Headings & AI-Mode Border Glow
+   ===================================================================== */
+
+/* 1. Hero Title Staggered Kinetic Entrance & Flowing Gradient Shimmer */
+.land-title .hero-line-1,
+.land-title .hero-line-2 {
+  display: block;
+}
+.land-title .hero-line-1 {
+  color: var(--text);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  animation: heroLineRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.land-title .hero-line-2 {
+  background: linear-gradient(110deg, #4f46e5 0%, #0ea5e9 30%, #10b981 55%, #6366f1 80%, #0ea5e9 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    heroLineRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both,
+    heroGradientFlow 5.5s linear 0.9s infinite;
+}
+.hero-lead-enter {
+  animation: heroLineRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+}
+@keyframes heroLineRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    filter: blur(6px);
+    letter-spacing: 0.5px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    letter-spacing: -0.6px;
+  }
+}
+@keyframes heroGradientFlow {
+  0% { background-position: 0% center; }
+  100% { background-position: 240% center; }
+}
+
+/* 2. Distinct Scroll-Reveal Animations for Every Heading & Sub-Heading */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  will-change: transform, opacity, filter, clip-path;
+  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.72s ease, filter 0.72s ease, clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1), letter-spacing 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-ready [data-reveal="clip-wipe"] {
+  clip-path: inset(0 100% 0 0);
+  transform: translateX(-14px);
+}
+.reveal-ready [data-reveal="fade-rise"] {
+  transform: translateY(20px);
+  transition-delay: 0.14s;
+}
+.reveal-ready [data-reveal="zoom-blur"] {
+  transform: scale(0.9);
+  filter: blur(8px);
+}
+.reveal-ready [data-reveal="slide-left"] {
+  transform: translateX(-42px);
+}
+.reveal-ready [data-reveal="flip-up"] {
+  transform: perspective(600px) rotateX(28deg) translateY(24px);
+  transform-origin: bottom center;
+}
+.reveal-ready [data-reveal="letter-expand"] {
+  letter-spacing: 2.5px;
+  transform: translateY(12px);
+  transition-delay: 0.12s;
+}
+.reveal-ready [data-reveal="card-pop"] {
+  transform: translateY(26px) scale(0.97);
+}
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  clip-path: inset(0 0 0 0);
+  letter-spacing: normal;
+}
+
+/* 3. Google "AI Mode" Style Cursor-Proximity Colorful Border Glow */
+.ai-glow-card {
+  position: relative;
+  isolation: isolate;
+}
+.ai-glow-card::before,
+.ai-glow-card::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+/* Crisp multicolored rainbow edge hugging cursor side */
+.ai-glow-card::before {
+  inset: -1.5px;
+  padding: 2.5px;
+  background: radial-gradient(
+    230px circle at var(--mx, -999px) var(--my, -999px),
+    #f59e0b 0%,
+    #22c55e 26%,
+    #06b6d4 52%,
+    #6366f1 76%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: var(--glow-opacity, 0);
+  z-index: 4;
+}
+/* Soft outer rainbow aura bloom (matches AI Mode edge glow) */
+.ai-glow-card::after {
+  inset: -4px;
+  padding: 5px;
+  background: radial-gradient(
+    220px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(245, 158, 11, 0.9) 0%,
+    rgba(34, 197, 94, 0.85) 28%,
+    rgba(14, 165, 233, 0.85) 54%,
+    rgba(99, 102, 241, 0.75) 76%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: blur(8px);
+  opacity: calc(var(--glow-opacity, 0) * 0.7);
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .land-title .hero-line-1,
+  .land-title .hero-line-2,
+  .hero-lead-enter {
+    animation: none !important;
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
 }

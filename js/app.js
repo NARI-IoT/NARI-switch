@@ -3831,9 +3831,95 @@
   if (dom.btnMasterOff) dom.btnMasterOff.onclick = () => NARI.app.allOff();
   if (dom.btnMasterAdd) dom.btnMasterAdd.onclick = () => dom.btnAdd.click();
 
+  // --- Landing Scroll-Reveal Headings & AI-Mode Proximity Colorful Border Glow ---
+  function initLandingMotionAndGlow() {
+    const showcase = document.getElementById("landingShowcase");
+    if (!showcase) return;
+
+    // 1. Assign distinct staggered reveal styles to bento headings & step cards
+    const cardRevealStyles = ["slide-left", "fade-rise", "zoom-blur", "flip-up", "clip-wipe", "letter-expand"];
+    showcase.querySelectorAll(".bento-card").forEach((card, idx) => {
+      const h3 = card.querySelector("h3");
+      const p = card.querySelector("p");
+      if (h3 && !h3.hasAttribute("data-reveal")) {
+        h3.setAttribute("data-reveal", cardRevealStyles[idx % cardRevealStyles.length]);
+      }
+      if (p && !p.hasAttribute("data-reveal")) {
+        p.setAttribute("data-reveal", "fade-rise");
+      }
+    });
+    showcase.querySelectorAll(".setup-step-pill").forEach((step, idx) => {
+      if (!step.hasAttribute("data-reveal")) {
+        step.setAttribute("data-reveal", "card-pop");
+        step.style.transitionDelay = `${idx * 90}ms`;
+      }
+    });
+
+    // Enable scroll-reveal CSS only after JS is active so nothing stays hidden if JS fails
+    showcase.classList.add("reveal-ready");
+    const revealEls = showcase.querySelectorAll("[data-reveal]");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add("is-revealed"));
+    }
+
+    // 2. Cursor-proximity colorful border glow on every card in the introduction page
+    const glowTargets = Array.from(showcase.querySelectorAll(
+      ".land-hero, .land-preview-device, .bento-card, .land-matrix-wrap, .setup-step-pill, .land-bottom-cta, .land-demo-btn"
+    ));
+    glowTargets.forEach(el => el.classList.add("ai-glow-card"));
+
+    let rafId = null;
+    let lastX = -9999;
+    let lastY = -9999;
+    const PROXIMITY_PX = 120;
+
+    function updateGlows() {
+      rafId = null;
+      if (showcase.classList.contains("hidden")) return;
+      for (let i = 0; i < glowTargets.length; i++) {
+        const el = glowTargets[i];
+        const r = el.getBoundingClientRect();
+        // Distance from pointer to card's bounding box (0 when inside card)
+        const dx = Math.max(r.left - lastX, 0, lastX - r.right);
+        const dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
+        const dist = Math.hypot(dx, dy);
+        if (dist < PROXIMITY_PX) {
+          el.style.setProperty("--mx", `${(lastX - r.left).toFixed(1)}px`);
+          el.style.setProperty("--my", `${(lastY - r.top).toFixed(1)}px`);
+          const alpha = dist === 0 ? 1 : Math.max(0, 1 - dist / PROXIMITY_PX);
+          el.style.setProperty("--glow-opacity", alpha.toFixed(3));
+        } else if (el.style.getPropertyValue("--glow-opacity") !== "0") {
+          el.style.setProperty("--glow-opacity", "0");
+        }
+      }
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (showcase.classList.contains("hidden")) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!rafId) rafId = requestAnimationFrame(updateGlows);
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      glowTargets.forEach(el => el.style.setProperty("--glow-opacity", "0"));
+    });
+  }
+
   // --- Initialization ---
   applyTheme(NARI.settings.theme);
   updateAuthView();
+  initLandingMotionAndGlow();
   transport.connectCloud();
   sensors.sync();
   renderDeviceCards();
