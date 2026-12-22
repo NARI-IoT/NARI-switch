@@ -3872,7 +3872,7 @@
       revealEls.forEach(el => el.classList.add("is-revealed"));
     }
 
-    // 2. Cursor-proximity colorful border glow on every card in the introduction page
+    // 2. Single-card border-proximity Indian Tricolour glow (mouse + touch finger)
     const glowTargets = Array.from(showcase.querySelectorAll(
       ".land-hero, .land-preview-device, .bento-card, .land-matrix-wrap, .setup-step-pill, .land-bottom-cta, .land-demo-btn"
     ));
@@ -3881,39 +3881,85 @@
     let rafId = null;
     let lastX = -9999;
     let lastY = -9999;
-    const PROXIMITY_PX = 120;
+    let activeGlowEl = null;
+    const BORDER_ZONE_PX = 58;
 
-    function updateGlows() {
-      rafId = null;
-      if (showcase.classList.contains("hidden")) return;
-      for (let i = 0; i < glowTargets.length; i++) {
-        const el = glowTargets[i];
-        const r = el.getBoundingClientRect();
-        // Distance from pointer to card's bounding box (0 when inside card)
-        const dx = Math.max(r.left - lastX, 0, lastX - r.right);
-        const dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
-        const dist = Math.hypot(dx, dy);
-        if (dist < PROXIMITY_PX) {
-          el.style.setProperty("--mx", `${(lastX - r.left).toFixed(1)}px`);
-          el.style.setProperty("--my", `${(lastY - r.top).toFixed(1)}px`);
-          const alpha = dist === 0 ? 1 : Math.max(0, 1 - dist / PROXIMITY_PX);
-          el.style.setProperty("--glow-opacity", alpha.toFixed(3));
-        } else if (el.style.getPropertyValue("--glow-opacity") !== "0") {
-          el.style.setProperty("--glow-opacity", "0");
-        }
+    function clearAllGlows() {
+      if (activeGlowEl) {
+        activeGlowEl.style.setProperty("--glow-opacity", "0");
+        activeGlowEl = null;
       }
     }
 
-    document.addEventListener("pointermove", (e) => {
+    function updateGlows() {
+      rafId = null;
+      if (showcase.classList.contains("hidden")) {
+        clearAllGlows();
+        return;
+      }
+      let bestEl = null;
+      let bestDist = BORDER_ZONE_PX;
+      let bestRect = null;
+
+      for (let i = 0; i < glowTargets.length; i++) {
+        const el = glowTargets[i];
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+
+        // Exact distance from cursor/finger to this card's perimeter border
+        const outsideX = Math.max(r.left - lastX, 0, lastX - r.right);
+        const outsideY = Math.max(r.top - lastY, 0, lastY - r.bottom);
+        let borderDist;
+        if (outsideX > 0 || outsideY > 0) {
+          borderDist = Math.hypot(outsideX, outsideY);
+        } else {
+          // Inside the card: distance to the nearest edge
+          borderDist = Math.min(lastX - r.left, r.right - lastX, lastY - r.top, r.bottom - lastY);
+        }
+
+        // Only the SINGLE card whose border is closest responds (innermost wins ties)
+        if (borderDist < bestDist || (Math.abs(borderDist - bestDist) < 1 && bestEl && bestEl.contains(el))) {
+          bestDist = borderDist;
+          bestEl = el;
+          bestRect = r;
+        }
+      }
+
+      if (activeGlowEl && activeGlowEl !== bestEl) {
+        activeGlowEl.style.setProperty("--glow-opacity", "0");
+      }
+      activeGlowEl = bestEl;
+
+      if (bestEl && bestRect) {
+        bestEl.style.setProperty("--mx", `${(lastX - bestRect.left).toFixed(1)}px`);
+        bestEl.style.setProperty("--my", `${(lastY - bestRect.top).toFixed(1)}px`);
+        const alpha = Math.max(0, Math.min(1, 1 - bestDist / BORDER_ZONE_PX));
+        bestEl.style.setProperty("--glow-opacity", alpha.toFixed(3));
+      }
+    }
+
+    function scheduleGlow(clientX, clientY) {
       if (showcase.classList.contains("hidden")) return;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      lastX = clientX;
+      lastY = clientY;
       if (!rafId) rafId = requestAnimationFrame(updateGlows);
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      scheduleGlow(e.clientX, e.clientY);
     }, { passive: true });
 
-    document.addEventListener("pointerleave", () => {
-      glowTargets.forEach(el => el.style.setProperty("--glow-opacity", "0"));
-    });
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length) scheduleGlow(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length) scheduleGlow(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => clearAllGlows(), { passive: true });
+    document.addEventListener("touchcancel", () => clearAllGlows(), { passive: true });
+    document.addEventListener("pointerleave", () => clearAllGlows());
   }
 
   // --- Initialization ---
