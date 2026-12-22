@@ -3224,6 +3224,89 @@
     document.body.classList.toggle("landing-active", !showDashboard);
   }
 
+  let demoPlayerTimer = null;
+
+  NARI.app.openDemoVideoPlayer = (chapter = 0) => {
+    const chapters = [
+      {
+        title: "1. 60-Second Wi-Fi Setup",
+        sub: "Power on switch -> join NARI-XXXX -> pick home Wi-Fi -> Scan",
+        visual: `
+          <div class="vplay-scene">
+            <div class="vplay-chip"><i class="fa-solid fa-microchip"></i><span>NARI-A40A</span></div>
+            <div class="vplay-pulse-track"><i></i><i></i><i></i><i></i></div>
+            <div class="vplay-chip ok"><i class="fa-solid fa-house-wifi"></i><span>Connected!</span></div>
+          </div>`
+      },
+      {
+        title: "2. Dual-Switch & Safety Timers",
+        sub: "Control Light & Fan separately + Geyser hardware auto-off",
+        visual: `
+          <div class="vplay-scene">
+            <div class="vplay-tile on"><i class="fa-solid fa-lightbulb"></i><b>Light ON • 12W</b></div>
+            <div class="vplay-tile fan"><i class="fa-solid fa-fan fan-spinning"></i><b>Fan ON • 75W</b></div>
+            <div class="vplay-tile timer"><i class="fa-solid fa-clock"></i><b>Geyser 15:00 -> OFF</b></div>
+          </div>`
+      },
+      {
+        title: "3. Hands-Free AI & Smart Scenes",
+        sub: "Double Clap, Whistle, EN/తెలుగు Voice, Flip & Tank->Motor Scene",
+        visual: `
+          <div class="vplay-scene col">
+            <div class="ai-eq-bars" style="height:34px;"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="vplay-voice-cap">"Lights ON" / "లైట్ ఆన్ చెయ్యి"</div>
+          </div>`
+      },
+      {
+        title: "4. IR Remote & WhatsApp QR Pass",
+        sub: "Control ACs/TVs + share 2-hour no-login Guest Pass",
+        visual: `
+          <div class="vplay-scene">
+            <div class="vplay-chip"><i class="fa-solid fa-snowflake"></i><span>AC 24°C Eco</span></div>
+            <div class="vplay-chip ok"><i class="fa-solid fa-qrcode"></i><span>Guest Pass • 2h</span></div>
+          </div>`
+      }
+    ];
+    const idx = Math.max(0, Math.min(chapters.length - 1, chapter));
+    const c = chapters[idx];
+    if (demoPlayerTimer) { clearTimeout(demoPlayerTimer); demoPlayerTimer = null; }
+
+    openSheet(`
+      <div class="sheet-header">
+        <div>NARI Product Walkthrough<span class="sub">Animated Feature Demo</span></div>
+        <button class="btn-close" onclick="NARI.app.closeDemoVideoPlayer()">✕</button>
+      </div>
+      <div class="vplay-frame">
+        <div class="vplay-screen">${c.visual}</div>
+        <div class="vplay-caption">
+          <b>${c.title}</b>
+          <span>${c.sub}</span>
+        </div>
+        <div class="vplay-progress"><span style="width:${((idx + 1) / chapters.length) * 100}%;"></span></div>
+      </div>
+      <div class="vplay-chapters">
+        ${chapters.map((ch, i) => `
+          <button class="vplay-ch-btn ${i === idx ? 'active' : ''}" onclick="NARI.app.openDemoVideoPlayer(${i})">${i + 1}</button>
+        `).join("")}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px;">
+        <button class="btn secondary" onclick="NARI.app.closeDemoVideoPlayer()">Close</button>
+        <button class="btn primary" onclick="NARI.app.closeDemoVideoPlayer(); NARI.app.signIn();"><i class="fa-brands fa-google"></i> Login to Start</button>
+      </div>
+    `);
+
+    demoPlayerTimer = setTimeout(() => {
+      if (dom.overlay && dom.overlay.classList.contains("show") && document.querySelector(".vplay-frame")) {
+        NARI.app.openDemoVideoPlayer((idx + 1) % chapters.length);
+      }
+    }, 3800);
+  };
+
+  NARI.app.closeDemoVideoPlayer = () => {
+    if (demoPlayerTimer) { clearTimeout(demoPlayerTimer); demoPlayerTimer = null; }
+    closeSheet();
+  };
+
   NARI.app.previewDashboard = () => {
     isDemoPreview = true;
     if (store.devices.length === 0) NARI.app.loadShowcaseDemo();

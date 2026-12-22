@@ -3982,3 +3982,73 @@ body:not(.theme-light) .land-prev-tile {
 .land-demo-btn:active {
   transform: scale(0.98);
 }
+
+/* Animated Product Walkthrough Player Modal */
+.vplay-frame {
+  background: linear-gradient(155deg, #0f172a, #1e1b4b);
+  border-radius: 20px;
+  overflow: hidden;
+  color: #f8fafc;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+}
+.vplay-screen {
+  min-height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+}
+.vplay-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vplay-scene.col { flex-direction: column; }
+.vplay-chip, .vplay-tile {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.vplay-chip i { font-size: 1.4rem; color: #38bdf8; }
+.vplay-chip.ok i { color: #10b981; }
+.vplay-tile.on i { font-size: 1.5rem; color: #fbbf24; }
+.vplay-tile.fan i { font-size: 1.5rem; color: #38bdf8; }
+.vplay-tile.timer i { font-size: 1.5rem; color: #fb923c; }
+.vplay-pulse-track { display: flex; gap: 6px; }
+.vplay-pulse-track i {
+  width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;
+  animation: tutDotFlow 1.2s infinite ease-in-out;
+}
+.vplay-pulse-track i:nth-child(2) { animation-delay: 0.2s; }
+.vplay-pulse-track i:nth-child(3) { animation-delay: 0.4s; }
+.vplay-pulse-track i:nth-child(4) { animation-delay: 0.6s; }
+.vplay-voice-cap { font-size: 0.86rem; font-weight: 700; color: #cbd5e1; margin-top: 6px; }
+.vplay-caption { padding: 12px 16px; background: rgba(0, 0, 0, 0.25); }
+.vplay-caption b { display: block; font-size: 0.94rem; color: #ffffff; margin-bottom: 2px; }
+.vplay-caption span { font-size: 0.76rem; color: #94a3b8; }
+.vplay-progress { height: 4px; background: rgba(255, 255, 255, 0.14); }
+.vplay-progress span { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #38bdf8); transition: width 0.35s ease; }
+.vplay-chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.vplay-ch-btn {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-sub);
+  color: var(--text-muted);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.vplay-ch-btn.active {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #ffffff;
+  border-color: transparent;
+}
