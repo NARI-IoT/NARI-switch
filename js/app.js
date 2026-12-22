@@ -3882,7 +3882,7 @@
     let lastX = -9999;
     let lastY = -9999;
     let activeGlowEl = null;
-    const BORDER_ZONE_PX = 58;
+    const BORDER_ZONE_PX = 85;
 
     function clearAllGlows() {
       if (activeGlowEl) {

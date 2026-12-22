@@ -4142,7 +4142,7 @@ body:not(.theme-light) .land-prev-tile {
   letter-spacing: normal;
 }
 
-/* 3. Indian Flag Tricolour Cursor/Touch Border Glow (Single-Card, Light & Animated) */
+/* 3. Indian Flag Tricolour Border + Scattered Fog Aura (Single-Card, Mouse + Touch) */
 @property --tri-wave {
   syntax: "<percentage>";
   inherits: false;
@@ -4150,7 +4150,7 @@ body:not(.theme-light) .land-prev-tile {
 }
 @keyframes indianFlagBorderWave {
   0% { --tri-wave: 0%; }
-  50% { --tri-wave: 16%; }
+  50% { --tri-wave: 18%; }
   100% { --tri-wave: 0%; }
 }
 
@@ -4164,46 +4164,48 @@ body:not(.theme-light) .land-prev-tile {
   position: absolute;
   border-radius: inherit;
   pointer-events: none;
-  transition: opacity 0.22s ease;
-  animation: indianFlagBorderWave 2.8s ease-in-out infinite;
+  transition: opacity 0.2s ease;
+  animation: indianFlagBorderWave 2.6s ease-in-out infinite;
 }
-/* Delicate 1.5px Indian Tricolour border outline hugging the active card edge */
+/* Vivid 2.5px Indian Tricolour crisp glowing border line */
 .ai-glow-card::before {
-  inset: -1px;
-  padding: 1.5px;
+  inset: -1.5px;
+  padding: 2.5px;
   background: radial-gradient(
-    185px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 153, 51, 0.82) calc(0% + var(--tri-wave)),
-    rgba(255, 255, 255, 0.92) calc(24% + var(--tri-wave)),
-    rgba(29, 78, 216, 0.48) calc(38% + var(--tri-wave)),
-    rgba(19, 136, 8, 0.78) calc(58% + var(--tri-wave)),
-    transparent 92%
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    #ff7a00 calc(0% + var(--tri-wave)),
+    #ff9933 calc(18% + var(--tri-wave)),
+    #ffffff calc(34% + var(--tri-wave)),
+    #1d4ed8 calc(46% + var(--tri-wave)),
+    #138808 calc(68% + var(--tri-wave)),
+    transparent 100%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  opacity: calc(var(--glow-opacity, 0) * 0.78);
+  opacity: var(--glow-opacity, 0);
   z-index: 4;
 }
-/* Subtle, airy outer Tricolour bloom */
+/* Wide, scattered Tricolour fog aura radiating outside the border (AI Mode fog bloom) */
 .ai-glow-card::after {
-  inset: -3px;
-  padding: 3px;
+  inset: -16px;
+  padding: 18px;
+  border-radius: calc(26px + 14px);
   background: radial-gradient(
-    175px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(255, 153, 51, 0.52) calc(0% + var(--tri-wave)),
-    rgba(255, 255, 255, 0.55) calc(26% + var(--tri-wave)),
-    rgba(29, 78, 216, 0.28) calc(40% + var(--tri-wave)),
-    rgba(19, 136, 8, 0.48) calc(60% + var(--tri-wave)),
-    transparent 90%
+    260px circle at calc(var(--mx, -999px) + 16px) calc(var(--my, -999px) + 16px),
+    rgba(255, 122, 0, 0.92) calc(0% + var(--tri-wave)),
+    rgba(255, 153, 51, 0.85) calc(20% + var(--tri-wave)),
+    rgba(29, 78, 216, 0.72) calc(44% + var(--tri-wave)),
+    rgba(19, 136, 8, 0.88) calc(68% + var(--tri-wave)),
+    transparent 96%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  filter: blur(5px);
-  opacity: calc(var(--glow-opacity, 0) * 0.42);
+  filter: blur(18px);
+  opacity: calc(var(--glow-opacity, 0) * 0.85);
   z-index: 3;
 }
 
