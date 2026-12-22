@@ -3887,6 +3887,7 @@
     function clearAllGlows() {
       if (activeGlowEl) {
         activeGlowEl.style.setProperty("--glow-opacity", "0");
+        activeGlowEl.removeAttribute("data-glow-side");
         activeGlowEl = null;
       }
     }
@@ -3900,39 +3901,46 @@
       let bestEl = null;
       let bestDist = BORDER_ZONE_PX;
       let bestRect = null;
+      let bestSide = null;
 
       for (let i = 0; i < glowTargets.length; i++) {
         const el = glowTargets[i];
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
 
-        // Exact distance from cursor/finger to this card's perimeter border
-        const outsideX = Math.max(r.left - lastX, 0, lastX - r.right);
-        const outsideY = Math.max(r.top - lastY, 0, lastY - r.bottom);
-        let borderDist;
-        if (outsideX > 0 || outsideY > 0) {
-          borderDist = Math.hypot(outsideX, outsideY);
-        } else {
-          // Inside the card: distance to the nearest edge
-          borderDist = Math.min(lastX - r.left, r.right - lastX, lastY - r.top, r.bottom - lastY);
-        }
+        // Distance from cursor/finger to each of the 4 line segments individually
+        const clampedX = Math.max(r.left, Math.min(lastX, r.right));
+        const clampedY = Math.max(r.top, Math.min(lastY, r.bottom));
+        const sides = [
+          { name: "top",    d: Math.hypot(lastX - clampedX, lastY - r.top) },
+          { name: "bottom", d: Math.hypot(lastX - clampedX, lastY - r.bottom) },
+          { name: "left",   d: Math.hypot(lastX - r.left,   lastY - clampedY) },
+          { name: "right",  d: Math.hypot(lastX - r.right,  lastY - clampedY) }
+        ];
+        sides.sort((a, b) => a.d - b.d);
+        const nearest = sides[0];
 
-        // Only the SINGLE card whose border is closest responds (innermost wins ties)
-        if (borderDist < bestDist || (Math.abs(borderDist - bestDist) < 1 && bestEl && bestEl.contains(el))) {
-          bestDist = borderDist;
+        // Only the SINGLE card & SINGLE border line closest to cursor/finger responds
+        if (nearest.d < bestDist || (Math.abs(nearest.d - bestDist) < 1 && bestEl && bestEl.contains(el))) {
+          bestDist = nearest.d;
           bestEl = el;
           bestRect = r;
+          bestSide = nearest.name;
         }
       }
 
       if (activeGlowEl && activeGlowEl !== bestEl) {
         activeGlowEl.style.setProperty("--glow-opacity", "0");
+        activeGlowEl.removeAttribute("data-glow-side");
       }
       activeGlowEl = bestEl;
 
-      if (bestEl && bestRect) {
-        bestEl.style.setProperty("--mx", `${(lastX - bestRect.left).toFixed(1)}px`);
-        bestEl.style.setProperty("--my", `${(lastY - bestRect.top).toFixed(1)}px`);
+      if (bestEl && bestRect && bestSide) {
+        bestEl.setAttribute("data-glow-side", bestSide);
+        const px = Math.max(0, Math.min(bestRect.width - 28, lastX - bestRect.left - 14));
+        const py = Math.max(0, Math.min(bestRect.height - 28, lastY - bestRect.top - 14));
+        bestEl.style.setProperty("--px", `${px.toFixed(1)}px`);
+        bestEl.style.setProperty("--py", `${py.toFixed(1)}px`);
         const alpha = Math.max(0, Math.min(1, 1 - bestDist / BORDER_ZONE_PX));
         bestEl.style.setProperty("--glow-opacity", alpha.toFixed(3));
       }
