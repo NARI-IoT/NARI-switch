@@ -3127,6 +3127,26 @@
   };
 
   // --- Firebase Web Auth Integration (Zero-Cost Shield) ---
+  let isDemoPreview = false;
+
+  function updateAuthView() {
+    const landing = document.getElementById("landingShowcase");
+    const workspace = document.getElementById("dashboardWorkspace");
+    const isGuest = !!(NARI.sharing && NARI.sharing.isGuestMode);
+    const showDashboard = !!(store.currentUser || isGuest || isDemoPreview);
+    if (landing) landing.classList.toggle("hidden", showDashboard);
+    if (workspace) workspace.classList.toggle("hidden", !showDashboard);
+    document.body.classList.toggle("landing-active", !showDashboard);
+  }
+
+  NARI.app.previewDashboard = () => {
+    isDemoPreview = true;
+    if (store.devices.length === 0) NARI.app.loadShowcaseDemo();
+    updateAuthView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Demo Dashboard — Login at top right to save & sync your switches", "info");
+  };
+
   if (store.auth) {
     store.auth.onAuthStateChanged(user => {
       store.currentUser = user;
@@ -3149,6 +3169,7 @@
           </button>
         `;
       }
+      updateAuthView();
     });
   }
 
@@ -3631,6 +3652,7 @@
 
   // --- Initialization ---
   applyTheme(NARI.settings.theme);
+  updateAuthView();
   transport.connectCloud();
   sensors.sync();
   renderDeviceCards();

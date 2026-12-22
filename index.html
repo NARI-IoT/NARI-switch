@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="css/app.css?v=2.6.3">
+  <link rel="stylesheet" href="css/app.css?v=2.7.0">
 
   <!-- MQTT client for WebSockets -->
   <script src="vendor/js/mqtt.min.js"></script>
@@ -110,6 +110,211 @@
       <span class="ptr-text" id="ptrText">Pull down to refresh</span>
     </div>
   </div>
+
+  <!-- Public Customer Introduction & Product Showcase (Shown before Login) -->
+  <section class="landing-showcase" id="landingShowcase" aria-label="NARI Smart Home Introduction">
+    <div class="land-hero">
+      <div class="land-hero-copy">
+        <div class="land-mii-pill">
+          <img src="icons/make-in-india-badge.svg" alt="Make in India" class="land-mii-img">
+          <span>Engineered in India &bull; &#8377;0/Month Forever</span>
+        </div>
+        <h1 class="land-title">Turn Any Wall Switch Into an <span>AI Smart Home</span></h1>
+        <p class="land-lead">
+          Retrofit behind your existing Anchor, Havells, or Legrand wall switches in minutes.
+          Control lights, ceiling fans, geysers, motors, ACs &amp; TVs from anywhere—with instant
+          local Wi-Fi speed, zero-cost cloud sync, and built-in hands-free AI triggers.
+        </p>
+        <div class="land-cta-row">
+          <button class="btn primary land-cta-btn" onclick="NARI.app.signIn()">
+            <i class="fa-brands fa-google"></i> Login / Sign Up to Control Dashboard
+          </button>
+          <button class="btn land-demo-btn" onclick="NARI.app.previewDashboard()">
+            <i class="fa-solid fa-play"></i> Try Interactive Demo
+          </button>
+        </div>
+        <div class="land-trust-row">
+          <span><i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> &lt;20ms Local Wi-Fi</span>
+          <span><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> 256-Bit Encrypted</span>
+          <span><i class="fa-solid fa-toggle-on" style="color:#6366f1;"></i> Wall Switch Still Works</span>
+        </div>
+      </div>
+
+      <!-- Live Animated Product Preview Visual -->
+      <div class="land-hero-visual" aria-hidden="true">
+        <div class="land-preview-device">
+          <div class="land-prev-head">
+            <div>
+              <strong>Living Room</strong>
+              <small>Dual Relay &bull; Local Wi-Fi</small>
+            </div>
+            <span class="land-prev-badge">LIVE SYNC</span>
+          </div>
+          <div class="land-prev-grid">
+            <div class="land-prev-tile on-light">
+              <span class="land-prev-sw on"><i></i></span>
+              <i class="fa-solid fa-lightbulb land-anim-bulb"></i>
+              <b>Ceiling Light</b>
+              <small>ON &bull; 12W</small>
+            </div>
+            <div class="land-prev-tile on-fan">
+              <span class="land-prev-sw on"><i></i></span>
+              <i class="fa-solid fa-fan fan-spinning land-anim-fan"></i>
+              <b>Ceiling Fan</b>
+              <small>ON &bull; 75W</small>
+            </div>
+          </div>
+          <div class="land-prev-foot">
+            <span><i class="fa-solid fa-plug-circle-bolt" style="color:#10b981;"></i> 87W &bull; &#8377;1.42 Today</span>
+            <span class="land-prev-wifi"><i></i><i></i><i></i><i></i> LAN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Main Feature Highlights -->
+    <div class="land-section-head">
+      <h2>Why Customers Choose NARI Smart Home</h2>
+      <p>Designed for Indian homes, voltage conditions, and everyday family convenience.</p>
+    </div>
+    <div class="land-highlights-grid">
+      <article class="land-feat-card">
+        <div class="land-feat-icon" style="color:#6366f1;"><i class="fa-solid fa-sliders"></i></div>
+        <h3>Independent Dual-Switch Control</h3>
+        <p>Control Relay 1 (e.g., Ceiling Light) and Relay 2 (e.g., Ceiling Fan) separately on one compact ESP32-C3 unit—with individual names, wattages, icons, boot memory (<code>LAST</code> / <code>ON</code> / <code>OFF</code>), and auto-off timers.</p>
+      </article>
+      <article class="land-feat-card">
+        <div class="land-feat-icon" style="color:#10b981;"><i class="fa-solid fa-lightbulb"></i></div>
+        <h3>Normal Wall Switches Keep Working</h3>
+        <p>Your family can still press regular physical touch or rocker wall switches with 0ms delay. Need safety? Enable <b>Child Lock</b> from the app to lock wall switches anytime.</p>
+      </article>
+      <article class="land-feat-card">
+        <div class="land-feat-icon" style="color:#0ea5e9;"><i class="fa-solid fa-wifi"></i></div>
+        <h3>Hybrid Local Wi-Fi + Cloud (&#8377;0/mo)</h3>
+        <p>Commands route directly over your home Wi-Fi when you are at home (works even if internet is down) and seamlessly over encrypted MQTT cloud when you are away—with zero monthly fees.</p>
+      </article>
+      <article class="land-feat-card">
+        <div class="land-feat-icon" style="color:#f59e0b;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        <h3>Live Energy &amp; &#8377; Bill Tracker</h3>
+        <p>Track live home load in Watts, today's kWh consumption, and projected 30-day electricity cost in &#8377; based on your local electricity tariff.</p>
+      </article>
+    </div>
+
+    <!-- Animated Tutorial Walkthroughs (GIF-Style Visual Demos) -->
+    <div class="land-section-head">
+      <h2>How It Works — Visual Tutorials</h2>
+      <p>See how easy it is to install, automate, and share with your family.</p>
+    </div>
+    <div class="land-tutorials-grid">
+      <!-- Tutorial 1: 3-Step Wi-Fi Setup -->
+      <div class="land-tut-card">
+        <div class="land-tut-stage tut-wifi">
+          <div class="tut-node"><i class="fa-solid fa-microchip"></i><span>NARI-XXXX</span></div>
+          <div class="tut-wave-line"><span></span><span></span><span></span></div>
+          <div class="tut-node phone"><i class="fa-solid fa-mobile-screen-button"></i><span>Home Wi-Fi</span></div>
+        </div>
+        <div class="land-tut-body">
+          <span class="land-tut-step">Tutorial 1 &bull; 60-Second Setup</span>
+          <h3>Connect to Home Wi-Fi in 3 Taps</h3>
+          <p>Power on your switch, join its <code>NARI-XXXX</code> hotspot on your phone, select your home Wi-Fi, and tap <b>Scan Network</b> in the app.</p>
+        </div>
+      </div>
+
+      <!-- Tutorial 2: Geyser & Motor Auto-Off Timer -->
+      <div class="land-tut-card">
+        <div class="land-tut-stage tut-timer">
+          <div class="tut-timer-ring">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+            <b class="tut-countdown">15:00 &rarr; OFF</b>
+          </div>
+          <span class="tut-chip">Hardware Inching Active</span>
+        </div>
+        <div class="land-tut-body">
+          <span class="land-tut-step">Tutorial 2 &bull; Appliance Safety</span>
+          <h3>Auto-Off Timers for Geysers &amp; Motors</h3>
+          <p>Set hardware countdown or inching timers (e.g., 15 min for Geyser, 20 min for Water Motor). Runs inside the switch hardware—even if Wi-Fi disconnects.</p>
+        </div>
+      </div>
+
+      <!-- Tutorial 3: Hands-Free AI & Sensor Modes -->
+      <div class="land-tut-card">
+        <div class="land-tut-stage tut-ai">
+          <div class="tut-ai-pills">
+            <span class="ai-p1"><i class="fa-solid fa-hands-clapping"></i> Clap</span>
+            <span class="ai-p2"><i class="fa-solid fa-microphone"></i> EN / తెలుగు</span>
+            <span class="ai-p3"><i class="fa-solid fa-mobile-retro"></i> Flip</span>
+            <span class="ai-p4"><i class="fa-solid fa-location-dot"></i> Geo-Fence</span>
+          </div>
+        </div>
+        <div class="land-tut-body">
+          <span class="land-tut-step">Tutorial 3 &bull; Hands-Free AI</span>
+          <h3>Clap, Whistle, Voice &amp; Presence Modes</h3>
+          <p>Trigger switches with Double Clap, Whistle, English or Telugu Voice commands, Phone Flip/Shake, Sunrise/Sunset schedules, or room BLE proximity.</p>
+        </div>
+      </div>
+
+      <!-- Tutorial 4: Universal IR Remote & Family QR -->
+      <div class="land-tut-card">
+        <div class="land-tut-stage tut-ir">
+          <div class="tut-ir-waves"><i class="fa-solid fa-tower-broadcast"></i></div>
+          <div class="tut-qr-pill"><i class="fa-solid fa-qrcode"></i> Guest Pass &bull; 2h</div>
+        </div>
+        <div class="land-tut-body">
+          <span class="land-tut-step">Tutorial 4 &bull; IR + Family Sharing</span>
+          <h3>Control ACs/TVs &amp; Share Guest Passes</h3>
+          <p>Learn and blast 38kHz IR codes for ACs and TVs right from your switch, and share time-limited QR / WhatsApp passes with visitors or electricians.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-World Uses -->
+    <div class="land-section-head">
+      <h2>Everyday Uses Across Your Home &amp; Office</h2>
+      <p>Practical automations built for real Indian households and small businesses.</p>
+    </div>
+    <div class="land-uses-grid">
+      <div class="land-use-item">
+        <i class="fa-solid fa-bed"></i>
+        <div>
+          <b>Bedrooms &amp; Living Rooms</b>
+          <p>Turn off the ceiling light and fan from bed—or place your phone face-down to trigger "Good Night" mode.</p>
+        </div>
+      </div>
+      <div class="land-use-item">
+        <i class="fa-solid fa-water"></i>
+        <div>
+          <b>Water Tank &amp; Geyser Protection</b>
+          <p>Cross-switch Smart Scenes ("If Tank Full &rarr; Motor OFF") plus hardware inching timers prevent dry-runs and electricity waste.</p>
+        </div>
+      </div>
+      <div class="land-use-item">
+        <i class="fa-solid fa-person-cane"></i>
+        <div>
+          <b>Senior-Friendly Voice &amp; Clap</b>
+          <p>Elderly family members can switch lights on with a simple clap or Telugu/English voice command without navigating menus.</p>
+        </div>
+      </div>
+      <div class="land-use-item">
+        <i class="fa-solid fa-users"></i>
+        <div>
+          <b>Family &amp; Shop Supervision</b>
+          <p>Assign up to 2 Home Admins, lock Private switches from accidental deletion, and view switch activity logs at zero database cost.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="land-bottom-cta">
+      <h2>Ready to Open Your Smart Relay Dashboard?</h2>
+      <p>Sign in with your Google account at the top right (or below) to manage your switches, scenes, and energy monitor.</p>
+      <button class="btn primary land-cta-btn" onclick="NARI.app.signIn()">
+        <i class="fa-brands fa-google"></i> Login / Sign Up Now
+      </button>
+    </div>
+  </section>
+
+  <!-- Authenticated Control Dashboard Workspace -->
+  <div id="dashboardWorkspace" class="dashboard-workspace hidden">
 
   <!-- Hero Dashboard Heading -->
   <div class="dash-hero">
@@ -180,6 +385,8 @@
     </button>
   </nav>
 
+  </div><!-- /#dashboardWorkspace -->
+
   <!-- Bottom Sheet / Modal Overlay -->
   <div class="overlay" id="overlay">
     <div class="sheet" id="sheet"></div>
@@ -195,13 +402,13 @@
 
   <!-- App Architecture Scripts -->
   <!-- Terms & Conditions gate: loads the app scripts (config ... sharing) ONLY after the user accepts. -->
-  <script src="js/legal-content.js?v=2.6.3"></script>
-  <script src="js/legal.js?v=2.6.3"></script>
+  <script src="js/legal-content.js?v=2.7.0"></script>
+  <script src="js/legal.js?v=2.7.0"></script>
   <script>
     // Offline support with instant auto-update
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js?v=2.6.3").then((reg) => {
+        navigator.serviceWorker.register("sw.js?v=2.7.0").then((reg) => {
           reg.update();
           reg.addEventListener("updatefound", () => {
             const newWorker = reg.installing;
