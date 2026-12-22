@@ -359,7 +359,8 @@
     _trackEnergyTransition(dev, relay, newVal) {
       if (!dev) return;
       const now = Date.now();
-      const todayKey = new Date().toISOString().slice(0, 10);
+      const d = new Date();
+      const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       if (dev.energyDayKey !== todayKey) {
         dev.energyDayKey = todayKey;
         dev.runtimeMs1 = 0;
@@ -498,8 +499,13 @@
         if (await tryLan()) via = "lan"; else if (tryCloud()) via = "cloud";
       } else {
         if (tryCloud()) via = "cloud"; else if (await tryLan()) via = "lan";
-        // keep LAN knowledge warm in the background
-        if (via === "cloud" && this.lanAllowed(dev) && !this.lanFresh(dev)) this.lanPing(dev, 600).catch(() => { dev.lanOk = false; });
+        // keep LAN knowledge warm in the background (use lanBad threshold instead of single-timeout drop)
+        if (via === "cloud" && this.lanAllowed(dev) && !this.lanFresh(dev)) {
+          this.lanPing(dev, 600).catch(() => {
+            dev.lanBad = (dev.lanBad || 0) + 1;
+            if (dev.lanBad >= LAN_BAD_LIMIT) dev.lanOk = false;
+          });
+        }
       }
 
       dev._isVerifying = !quiet && (this.isPending(dev, 1) || (dev.dual && this.isPending(dev, 2)));

@@ -271,15 +271,19 @@
 
     // ---------- Emergency Admin Succession ----------
     claimEmergencyAdmin() {
+      if (this.isGuestMode) {
+        if (NARI.showToast) NARI.showToast("Guests cannot claim Home Admin", "warn");
+        return;
+      }
       const u = store.currentUser;
       if (!u || !u.email) {
         alert("Please log in first to claim Admin status.");
         return;
       }
-      const confirmed = confirm(
-        "EMERGENCY SUCCESSION:\n\nIf the previous Home Admin is lost, deleted, or permanently offline, you can become the new Primary Home Admin.\n\nDo you want to proceed?"
+      const typed = prompt(
+        "EMERGENCY SUCCESSION:\n\nOnly use this if the Home Admin phone is lost or permanently offline.\nType ADMIN to confirm:"
       );
-      if (!confirmed) return;
+      if (!typed || typed.trim().toUpperCase() !== "ADMIN") return;
 
       this.data.admins = [{
         email: u.email,
@@ -489,7 +493,7 @@
           <div style="display:flex;align-items:center;gap:12px;">
             <div class="home-icon"><i class="fa-solid fa-house-chimney"></i></div>
             <div>
-              <h3 style="margin:0;font-size:1.1rem;color:#f4f4f5;">${escHtml(this.data.homeName || 'My Home')}</h3>
+              <h3 style="margin:0;font-size:1.1rem;color:var(--text);">${escHtml(this.data.homeName || 'My Home')}</h3>
               <div class="role-badge ${isAdmin ? 'admin' : 'member'}">
                 ${isAdmin ? '<i class="fa-solid fa-crown"></i> Home Admin (Supervisor)' : '<i class="fa-solid fa-user-group"></i> Family Member'}
               </div>
@@ -660,19 +664,20 @@
             </div>
           </div>
 
-          <!-- SECTION 5: EMERGENCY SUCCESSION -->
+          <!-- SECTION 5: EMERGENCY SUCCESSION (Signed-in family members only, never guests) -->
+          ${!this.isGuestMode && !isAdmin ? `
           <div class="sidebar-card" style="border-color:rgba(239,68,68,0.25);">
             <div class="card-title">
               <i class="fa-solid fa-shield-halved" style="color:#ef4444;"></i>
               <span>Emergency Admin Backup</span>
             </div>
             <p class="card-desc">
-              If the Home Admin phone is lost, account deleted, or offline permanently, any family member can claim Admin ownership here.
+              If the Home Admin phone is lost or permanently offline, a signed-in family member can claim Admin ownership.
             </p>
             <button class="btn danger sm" style="width:100%;margin-top:6px;" onclick="NARI.sharing.claimEmergencyAdmin()">
               <i class="fa-solid fa-user-shield"></i> Claim Home Admin Role
             </button>
-          </div>
+          </div>` : ''}
         </div>
       `;
     },

@@ -3052,3 +3052,30 @@ body.theme-light .voice-live-pill {
     gap: 24px;
   }
 }
+
+/* Light-Theme Sidebar Contrast Fixes */
+body.theme-light .sidebar-card {
+  background: #e6ebf1;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 4px 4px 10px #cbd5e1, -4px -4px 10px #ffffff;
+}
+body.theme-light .sidebar-card .card-title { color: #0f172a; }
+body.theme-light .sidebar-card .card-desc { color: #475569; }
+body.theme-light .btn-close-sidebar {
+  background: #eef2f6;
+  color: #334155;
+  box-shadow: 3px 3px 8px #cbd5e1, -3px -3px 8px #ffffff;
+}
+body.theme-light .guest-banner b { color: #78350f !important; }
+body.theme-light .guest-banner span { color: #92400e !important; }
+
+/* Guest Mode Safeguards: keep guests strictly on relay control & scenes */
+body.guest-mode #btnMenu,
+body.guest-mode .node-menu-btn[title*="Device Settings"],
+body.guest-mode .trigger-pill,
+body.guest-mode .master-action-bar,
+body.guest-mode .bnav-item[data-tab="family"],
+body.guest-mode .bnav-item[data-tab="settings"],
+body.guest-mode .bnav-item[data-tab="energy"] {
+  display: none !important;
+}

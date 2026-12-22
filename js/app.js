@@ -714,20 +714,33 @@
 
       const target = relayNum === 2 ? !dev.state2 : !dev.state;
 
-      // When manually turning ON, clear any running countdown timer or auto-off inching
-      // so manual control persists until the user chooses to turn it off.
+      // When manually turning ON, clear only the toggled relay's running countdown timer / auto-off inching
+      // so manual control persists without cancelling the other relay's timer.
       if (target) {
         if (dev.triggers && dev.triggers.schedule && dev.triggers.schedule.timer) {
-          dev.triggers.schedule.timer = null;
-          if (!dev.triggers.schedule.rules || !dev.triggers.schedule.rules.length) {
-            dev.triggers.schedule.enabled = false;
+          const tRelay = dev.triggers.schedule.timer.targetRelay || "relay1";
+          const matchesThisRelay = tRelay === "both" || (relayNum === 2 ? tRelay === "relay2" : tRelay === "relay1");
+          if (matchesThisRelay) {
+            if (tRelay === "both" && dev.dual) {
+              dev.triggers.schedule.timer.targetRelay = relayNum === 2 ? "relay1" : "relay2";
+            } else {
+              dev.triggers.schedule.timer = null;
+              if (!dev.triggers.schedule.rules || !dev.triggers.schedule.rules.length) {
+                dev.triggers.schedule.enabled = false;
+              }
+            }
+            if (NARI.sensors) NARI.sensors.sync();
           }
-          store.save();
-          if (NARI.sensors) NARI.sensors.sync();
         }
-        dev.hwTimerEndsAt = 0;
-        dev.timerRemSec = 0;
-        dev.autoOffSec = 0;
+        if (relayNum === 2) {
+          dev.hwTimerEndsAt2 = 0;
+          dev.timerRemSec2 = 0;
+          dev.autoOffSec2 = 0;
+        } else {
+          dev.hwTimerEndsAt = 0;
+          dev.timerRemSec = 0;
+          dev.autoOffSec = 0;
+        }
         store.save();
 
         if (transport && typeof transport.cancelDeviceTimers === "function") {
@@ -974,14 +987,6 @@
               <input type="text" id="devIp" value="${escHtml(dev.ip || '')}" placeholder="e.g. 192.168.1.105">
             </div>
             <div class="form-group">
-              <label>Boot State (On Power Restore)</label>
-              <select id="bootState">
-                <option value="LAST" ${dev.bootState === 'LAST' ? 'selected' : ''}>LAST STATE (Resume)</option>
-                <option value="OFF" ${dev.bootState === 'OFF' ? 'selected' : ''}>OFF (Always Start Off)</option>
-                <option value="ON" ${dev.bootState === 'ON' ? 'selected' : ''}>ON (Always Start On)</option>
-              </select>
-            </div>
-            <div class="form-group">
               <label>Card Background Photo URL</label>
               <input type="url" id="bgPhotoUrl" value="${escHtml(dev.bgPhoto || '')}" placeholder="https://...">
             </div>
@@ -1136,9 +1141,8 @@
       if (boot1El) dev.bootState = boot1El.value;
 
       const r2Input = document.getElementById("devRelay2");
-      if (r2Input) {
+      if (r2Input && dev.dual) {
         dev.relay2Name = r2Input.value.trim() || "Switch 2";
-        dev.dual = true;
       }
       const r2IconEl = document.getElementById("devRelay2Icon");
       if (r2IconEl) dev.relay2Icon = r2IconEl.value;
@@ -2540,20 +2544,8 @@
   dom.btnAdd.onclick = () => {
     openSheet(`
       <div class="sheet-header">
-        <div>Add New Switch<span class="sub">Setup Guide &amp; Card Allocation</span></div>
+        <div>Add New Switch<span class="sub">Connect Hardware &amp; Scan</span></div>
         <button class="btn-close" onclick="NARI.app.closeSheet()">✕</button>
-      </div>
-
-      <div style="background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(167,139,250,0.12));border:1px solid rgba(56,189,248,0.3);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center;">
-        <div style="font-weight:700;font-size:0.92rem;margin-bottom:4px;color:var(--text);">
-          <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i> Configure New Smart Card
-        </div>
-        <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 10px;line-height:1.4;">
-          Set custom card name, allocate room, and set family member supervision roles.
-        </p>
-        <button class="btn primary" style="width:100%;padding:11px;font-size:0.88rem;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 14px rgba(56,189,248,0.3);" onclick="NARI.app.openNewDeviceModal()">
-          <i class="fa-solid fa-plus-circle"></i> <b>Add Smart Card (Name, Room &amp; Roles)</b>
-        </button>
       </div>
 
       <div class="provision-guide">
@@ -2561,74 +2553,52 @@
           <div class="pstep-icon"><i class="fa-solid fa-plug"></i></div>
           <div class="pstep-body">
             <b>Step 1 — Power ON the Switch</b>
-            <p>The device broadcasts a <code>NARI-XXXX</code> Wi-Fi hotspot and is ready for setup.</p>
+            <p>The switch broadcasts a Wi-Fi hotspot named <code>NARI-XXXX</code> (matching the ID on its sticker).</p>
           </div>
         </div>
         <div class="pstep">
           <div class="pstep-icon"><i class="fa-solid fa-wifi"></i></div>
           <div class="pstep-body">
-            <b>Step 2 — Connect to NARI Hotspot</b>
-            <p>Go to your phone's <b>Wi-Fi Settings</b> &rarr; tap <code>NARI-XXXX</code> (No password needed).</p>
-            <p style="margin-top:5px;">The Wi-Fi credentials page opens automatically on your phone! Select your home Wi-Fi &rarr; enter password &rarr; Save. The device reboots and connects.</p>
-            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:10px;border:1px solid var(--card-border);">
-              <div id="wifiSetupQr" style="background:#fff;padding:4px;border-radius:6px;width:68px;height:68px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
-              <div style="font-size:0.72rem;color:var(--text-muted);line-height:1.4;">
-                <b style="color:var(--text);display:block;margin-bottom:2px;"><i class="fa-solid fa-qrcode" style="color:var(--accent);"></i> 1-Tap Wi-Fi Connect:</b>
-                Scan this QR code with your phone camera to join the switch Wi-Fi directly without typing!
-              </div>
-            </div>
+            <b>Step 2 — Join <code>NARI-XXXX</code> &amp; Save Home Wi-Fi</b>
+            <p>Open phone <b>Wi-Fi Settings</b> &rarr; tap <code>NARI-XXXX</code> (no password). The setup page opens automatically: pick your home Wi-Fi, enter password, and tap <b>Connect &amp; Save</b>.</p>
           </div>
         </div>
         <div class="pstep">
           <div class="pstep-icon"><i class="fa-solid fa-house-wifi"></i></div>
           <div class="pstep-body">
             <b>Step 3 — Rejoin Home Wi-Fi &amp; Scan</b>
-            <p>Switch your phone back to home Wi-Fi, then tap <b>Scan Network</b> below to find your switch.</p>
+            <p>Switch your phone back to home Wi-Fi, then tap <b>Scan Network</b> below to add your switch.</p>
           </div>
         </div>
       </div>
 
-      <div class="scan-divider">Already know the device IP? Add &amp; Configure</div>
-
-      <div class="manual-ip-row">
-        <input type="text" id="manualIp" placeholder="e.g. 192.168.1.10" inputmode="decimal"
-               onkeydown="if(event.key==='Enter') NARI.app.addByIp()">
-        <button class="btn primary sm" onclick="NARI.app.addByIp()">
-          <i class="fa-solid fa-sliders"></i> Configure
-        </button>
-      </div>
-      <div id="manualIpStatus" class="small muted" style="margin-bottom:6px;min-height:18px;"></div>
-
-      <div class="scan-divider">Or scan automatically</div>
-
-      <button class="btn secondary" id="btnStartScan" onclick="NARI.app.runLanScan()">
-        <i class="fa-solid fa-magnifying-glass-location"></i>&nbsp; Scan Network
+      <button class="btn primary" id="btnStartScan" onclick="NARI.app.runLanScan()" style="width:100%;margin-bottom:8px;">
+        <i class="fa-solid fa-magnifying-glass-location"></i>&nbsp; Scan Network for Switches
       </button>
       <div class="progress hidden" id="scanProgress"><div id="scanBar"></div></div>
       <div class="found-list" id="scanResults"></div>
 
-      <div class="scan-divider" style="margin-top:14px;">Family &amp; Guest Sharing</div>
-      <button class="btn secondary sm" style="width:100%;" onclick="NARI.app.openImportModal()">
-        <i class="fa-solid fa-qrcode"></i>&nbsp; Import Switches from Family QR / Code
-      </button>
-    `);
+      <div class="scan-divider">Already know the device IP?</div>
 
-    setTimeout(() => {
-      const qrEl = document.getElementById("wifiSetupQr");
-      if (qrEl && typeof QRCode !== "undefined") {
-        qrEl.innerHTML = "";
-        try {
-          new QRCode(qrEl, {
-            text: "WIFI:S:NARI-Switch;T:nopass;;",
-            width: 60,
-            height: 60,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } catch(e) {}
-      }
-    }, 120);
+      <div class="manual-ip-row">
+        <input type="text" id="manualIp" placeholder="e.g. 192.168.1.10" inputmode="decimal"
+               onkeydown="if(event.key==='Enter') NARI.app.addByIp()">
+        <button class="btn secondary sm" onclick="NARI.app.addByIp()">
+          <i class="fa-solid fa-sliders"></i> Configure
+        </button>
+      </div>
+      <div id="manualIpStatus" class="small muted" style="margin-bottom:10px;min-height:18px;"></div>
+
+      <div class="scan-divider">Or add manually / import from family</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn secondary sm" onclick="NARI.app.openNewDeviceModal()">
+          <i class="fa-solid fa-plus-circle"></i> Manual Card
+        </button>
+        <button class="btn secondary sm" onclick="NARI.app.openImportModal()">
+          <i class="fa-solid fa-qrcode"></i> Family QR
+        </button>
+      </div>
+    `);
   };
 
   NARI.app.addByIp = async () => {

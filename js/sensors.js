@@ -360,9 +360,9 @@
       bus.emit("tilt:update", { dir, mag: Math.round(mag), dx: Math.round(dx), dy: Math.round(dy) });
     },
     _tiltAct(idx, actionType, entering) {
-      if (actionType === "toggleOnOff") transport.setState(idx, entering ? !store.devices[idx].state : false, { source: "tilt" });
-      else if (actionType === "toggleOn" && entering) transport.setState(idx, true, { source: "tilt" });
-      else if (actionType === "toggleOff" && entering) transport.setState(idx, false, { source: "tilt" });
+      if (actionType === "toggleOnOff") this.fire(idx, "tilt", entering ? "toggle" : "off");
+      else if (actionType === "toggleOn" && entering) this.fire(idx, "tilt", "on");
+      else if (actionType === "toggleOff" && entering) this.fire(idx, "tilt", "off");
     },
  
     // ---------------------------------------------------------------------------------------------
@@ -425,8 +425,8 @@
             const key = store.identifierOf(store.devices[i]);
             const th = cfg.threshold || 15;
             const dark = lux < th, bright = lux > th * 2.5;   // hysteresis
-            if (dark && this._light.dark[key] !== true) { this._light.dark[key] = true; if (cfg.mode === "darkOn") this.fire(i, "light", "on", { lux, skipIfSame: true }); else if (cfg.mode === "darkOff") this.fire(i, "light", "off", { lux, skipIfSame: true }); }
-            else if (bright && this._light.dark[key] !== false) { this._light.dark[key] = false; if (cfg.mode === "darkOn") this.fire(i, "light", "off", { lux, skipIfSame: true }); else if (cfg.mode === "darkOff") this.fire(i, "light", "on", { lux, skipIfSame: true }); }
+            if (dark && this._light.dark[key] !== true) { this._light.dark[key] = true; if (cfg.mode === "darkOn") this.fire(i, "light", "on", { lux, skipIfSame: true }); else if (cfg.mode === "darkOff" || cfg.mode === "brightOff") this.fire(i, "light", "off", { lux, skipIfSame: true }); }
+            else if (bright && this._light.dark[key] !== false) { this._light.dark[key] = false; if (cfg.mode === "darkOn" || cfg.mode === "brightOff") this.fire(i, "light", "off", { lux, skipIfSame: true }); else if (cfg.mode === "darkOff") this.fire(i, "light", "on", { lux, skipIfSame: true }); }
           });
         };
         s.onerror = (e) => this._setStatus("light", "denied", e.error && e.error.message);
@@ -730,6 +730,18 @@
         let st = false;
         const period = Math.max(150, Number(cfg.speed) || 500);
         eff.timer = setInterval(() => { st = !st; send(st); }, period);
+      } else if (cfg.sub === "sos") {
+        const morse = [1,0,1,0,1,0, 1,1,1,0,1,1,1,0,1,1,1,0, 1,0,1,0,1,0,0,0];
+        let step = 0;
+        const unit = Math.max(160, Math.round((Number(cfg.speed) || 500) * 0.5));
+        eff.timer = setInterval(() => { send(!!morse[step]); step = (step + 1) % morse.length; }, unit);
+      } else if (cfg.sub === "party") {
+        const tick = () => {
+          if (eff.stopped) return;
+          send(Math.random() < 0.65);
+          eff.timer = setTimeout(tick, Math.max(180, Math.round((Number(cfg.speed) || 500) * (0.6 + Math.random()))));
+        };
+        tick();
       } else if (cfg.sub === "diy") {
         const steps = patternSteps(store.diyPatterns[cfg.patternIdx || 0]);
         if (!steps.length) { bus.emit("toast", { text: "Record a DIY pattern first", level: "warn" }); return; }

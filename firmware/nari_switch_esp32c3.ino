@@ -264,6 +264,7 @@ String lastLearnedIrCode = "";
 
 // BLE & ESP-NOW Clustered Presence
 BLEScan *pBLEScan = nullptr;
+volatile bool bleScanActive = false;
 BLEServer *pProvServer = nullptr;
 BLECharacteristic *pProvWriteChar = nullptr;
 unsigned long winStartTime = 0;
@@ -275,6 +276,7 @@ FamilyTrack family[MAX_FAMILY_MEMBERS];
 #define MAX_CLUSTER_PEERS 6
 typedef struct __attribute__((packed)) {
   char magic[4];
+  uint32_t houseHash;
   char room[20];
   char nodeId[8];
   uint8_t applianceType;
@@ -796,6 +798,13 @@ void updateClusterPeer(const RoomClusterPacket &pkt) {
   lastClusterSeenTime = now;
 }
 
+static uint32_t fnv1aHash(const char *s) {
+  uint32_t h = 2166136261u;
+  if (!s) return 0;
+  while (*s) { h ^= (uint8_t)(*s++); h *= 16777619u; }
+  return h;
+}
+
 #if defined(ESP_ARDUINO_VERSION) && ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
 void onEspNowDataRecv(const esp_now_recv_info_t *info, const uint8_t *incomingData, int len) {
 #else
@@ -806,6 +815,10 @@ void onEspNowDataRecv(const uint8_t *mac, const uint8_t *incomingData, int len) 
     memcpy(&incoming, incomingData, sizeof(RoomClusterPacket));
 
     if (memcmp(incoming.magic, "NARI", 4) != 0) return;
+
+    // Require matching houseId hash when configured; never auto-trigger across unconfigured neighbors
+    if (strlen(config.houseId) == 0) return;
+    if (incoming.houseHash != fnv1aHash(config.houseId)) return;
 
     if (strlen(config.room) > 0 && strlen(incoming.room) > 0 &&
         strcasecmp(incoming.room, config.room) != 0) {
@@ -1249,7 +1262,9 @@ void reconnectMqtt() {
     mqttClient.subscribe((baseDevice + "/cmd").c_str());
     mqttClient.subscribe((baseDevice + "/set").c_str());
     mqttClient.subscribe((baseDevice + "/set2").c_str());
-    mqttClient.subscribe("device/all/cmd");
+    if (strlen(config.houseId) == 0) {
+      mqttClient.subscribe("device/all/cmd");
+    }
     mqttClient.subscribe((baseDevice + "/ir/cmd").c_str());
     mqttClient.subscribe((baseDevice + "/buzzer").c_str());
     mqttClient.subscribe((baseDevice + "/timer").c_str());
@@ -1313,20 +1328,22 @@ void handleCaptivePortal() {
              ".btn{width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:14px;border-radius:14px;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:10px;}"
              ".features{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.75rem;color:#94a3b8;line-height:1.6;text-align:left;}"
              "</style></head><body><div class='card'>"
-             "<div class='title'>NARI <span>DUAL-SWITCH</span></div>"
-             "<div class='pill'><div class='pulse'></div>ESP32-C3 SUPERMINI (v2.2.0)</div>"
+             "<div class='title'>NARI <span>Smart Switch</span></div>"
+             "<div class='pill'><div class='pulse'></div>Easy Wi-Fi Setup</div>"
              "<form action='/save' method='POST'>"
-             "<div class='form-group'><label>SELECT WI-FI NETWORK</label><select name='ssid' id='s'>";
+             "<div class='form-group'><label>SELECT HOME WI-FI</label><select name='ssid' id='s'>";
 
   int n = WiFi.scanComplete();
   if (n <= 0) n = WiFi.scanNetworks();
   for (int i = 0; i < n; i++) {
-    s += "<option value='" + WiFi.SSID(i) + "'>" + WiFi.SSID(i) + " (" + String(WiFi.RSSI(i)) + " dBm)</option>";
+    int rssi = WiFi.RSSI(i);
+    const char *sigLbl = rssi >= -62 ? "Strong" : (rssi >= -75 ? "Good" : "Weak");
+    s += "<option value='" + WiFi.SSID(i) + "'>" + WiFi.SSID(i) + " (" + String(sigLbl) + ")</option>";
   }
   s += "</select></div>"
        "<div class='form-group'><label>WI-FI PASSWORD</label><input type='password' name='pass' placeholder='Enter Wi-Fi password'></div>"
-       "<div class='form-group'><label>ROOM / CLUSTER</label><input type='text' name='room' value='" + String(config.room) + "'></div>"
-       "<div class='form-group'><label>DEVICE NAME</label><input type='text' name='name' value='" + String(config.devName) + "'></div>"
+       "<div class='form-group'><label>ROOM NAME</label><input type='text' name='room' value='" + String(config.room) + "'></div>"
+       "<div class='form-group'><label>SWITCH NAME</label><input type='text' name='name' value='" + String(config.devName) + "'></div>"
        "<details style='margin-bottom:14px;font-size:12px;color:#94a3b8;'>"
        "<summary style='cursor:pointer;font-weight:700;color:#38bdf8;'>Advanced Security (Optional)</summary>"
        "<div class='form-group' style='margin-top:10px;'><label>LAN AUTH KEY</label><input type='text' name='authKey' placeholder='Leave blank to keep current'></div>"
@@ -1336,12 +1353,9 @@ void handleCaptivePortal() {
        "</details>"
        "<button type='submit' class='btn'>Connect & Save Settings</button></form>"
        "<div class='features'>"
-       "&#10004; Dual Active-LOW Relays (GPIO 5 & 6)<br>"
-       "&#10004; Dual Touch / Rocker Switches (GPIO 0 & 1)<br>"
-       "&#10004; 940nm IR Blaster (GPIO 4) & 38kHz Receiver (GPIO 3)<br>"
-       "&#10004; Acoustic Piezo Buzzer (GPIO 7) & Status LED (GPIO 8)<br>"
-       "&#10004; BLE RSSI Kalman Filter & ESP-NOW Mesh Consensus<br>"
-       "&#10004; Native BLE Pairing + Zero-Latency LAN REST"
+       "&#10004; Works with your normal wall switches<br>"
+       "&#10004; Fast local Wi-Fi + anywhere cloud control<br>"
+       "&#10004; Built-in geyser/motor safety auto-off timers"
        "</div></div></body></html>";
 
   server.send(200, "text/html", s);
@@ -2013,9 +2027,13 @@ void loop() {
   // ---------------------------------------------------------------------------------------
   // BLE PRESENCE & 1D KALMAN FILTER SPATIAL ARBITRATION ENGINE
   // ---------------------------------------------------------------------------------------
-  if (pBLEScan != nullptr && !isConfigMode) {
-    pBLEScan->start(1, false);
-    pBLEScan->clearResults();
+  // Non-blocking async BLE scan so physical switches & HTTP/MQTT never stall for 1 second
+  if (pBLEScan != nullptr && !isConfigMode && !bleScanActive) {
+    bleScanActive = true;
+    pBLEScan->start(1, [](BLEScanResults) {
+      if (pBLEScan) pBLEScan->clearResults();
+      bleScanActive = false;
+    }, false);
   }
 
   int bestFamilyRssi = -120;
@@ -2036,6 +2054,7 @@ void loop() {
     lastEspNowSync = nowMs;
 
     memcpy(myClusterPacket.magic, "NARI", 4);
+    myClusterPacket.houseHash = fnv1aHash(config.houseId);
     strncpy(myClusterPacket.room, config.room, sizeof(myClusterPacket.room) - 1);
     myClusterPacket.room[sizeof(myClusterPacket.room) - 1] = '\0';
     strncpy(myClusterPacket.nodeId, config.devId, sizeof(myClusterPacket.nodeId) - 1);
